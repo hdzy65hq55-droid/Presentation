@@ -1,14 +1,12 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle, Home } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { Button } from "@/components/ui-kit/Button";
 
 // Hosting answers this path with HTTP 404 while still serving the app.
 const NOT_FOUND_PATH = "/404";
 
-// Render for unknown routes and for items the server confirmed missing (e.g. `/page/:id`).
-// The redirect is irreversible: never render while loading, on other errors, or before auth resolves.
 export default function NotFound() {
   const [, setLocation] = useLocation();
 
@@ -18,7 +16,6 @@ export default function NotFound() {
     robots.content = "noindex";
     document.head.appendChild(robots);
 
-    // Full-page navigation: a client-side route change sends no request, so no 404 status.
     if (window.location.pathname.replace(/\/$/, "") !== NOT_FOUND_PATH) {
       window.location.replace(NOT_FOUND_PATH);
     }
@@ -26,47 +23,37 @@ export default function NotFound() {
     return () => robots.remove();
   }, []);
 
-  const handleGoHome = () => {
-    setLocation("/");
-  };
-
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
-            </div>
-          </div>
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-paper px-6 text-center text-ink">
+      <div className="pointer-events-none absolute inset-0 grid-lines opacity-50" />
+      <div className="pointer-events-none absolute -right-24 top-0 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(217,246,90,0.5),transparent_65%)] blur-2xl" />
 
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
+      <div className="relative">
+        <Logo tone="light" />
+        <p className="mono-label mt-12 text-ink/35">404 — poza scenariuszem</p>
+        <h1 className="display mx-auto mt-4 max-w-[620px] text-[42px] leading-[0.98] sm:text-[62px]">
+          Ten slajd nie trafił do prezentacji.
+        </h1>
+        <p className="mx-auto mt-5 max-w-[380px] text-[13.5px] leading-relaxed text-ink/50">
+          Adres jest nieaktualny albo strona została przeniesiona. Wróć do biblioteki i zacznij od
+          miejsca, które istnieje.
+        </p>
 
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
-          </h2>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <Button variant="ink" className="gap-2" onClick={() => setLocation("/")}>
+            <ArrowLeft className="h-4 w-4" />
+            Strona główna
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => setLocation("/app")}>
+            Biblioteka decków
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Button>
+        </div>
 
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
-            <br />
-            It may have been moved or deleted.
-          </p>
-
-          <div
-            id="not-found-button-group"
-            className="flex flex-col sm:flex-row gap-3 justify-center"
-          >
-            <Button
-              onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
-            >
-              <Home className="w-4 h-4 mr-2" />
-              Go Home
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        <p className="mt-16 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/25">
+          slidely / 404
+        </p>
+      </div>
     </div>
   );
 }

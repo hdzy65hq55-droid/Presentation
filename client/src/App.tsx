@@ -4,42 +4,37 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
-
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
+import Create from "./pages/Create";
+import Dashboard from "./pages/Dashboard";
+import Editor from "./pages/Editor";
+import Landing from "./pages/Landing";
+import Present from "./pages/Present";
+import { DeckProvider } from "./store/decks";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/" component={Landing} />
+      <Route path="/app" component={Dashboard} />
+      <Route path="/create" component={Create} />
+      <Route path="/editor/:id" component={Editor} />
+      <Route path="/present/:id" component={Present} />
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+      <ThemeProvider defaultTheme="light">
+        <DeckProvider>
+          <TooltipProvider>
+            <Toaster theme="dark" position="bottom-right" richColors={false} />
+            <Router />
+          </TooltipProvider>
+        </DeckProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
