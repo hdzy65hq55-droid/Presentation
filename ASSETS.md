@@ -9,8 +9,4 @@ Fotografie pobrano z wyników wyszukiwania Unsplash, zoptymalizowano do formatu 
 
 `decksy-mark.png` to znak marki Decksy przygotowany w tym projekcie.
 
-Zdjęcia użyte w sekwencji przewijanej, pobrane z wyników Unsplash i zapisane lokalnie jako zoptymalizowane WebP:
-
-- `decksy-film-can.webp` — osoba trzymająca metaliczną puszkę napoju; źródło: [zdjęcie](https://files.manuscdn.com/search-media/310519664109563115/9Dzn3ijBibojZPCXgqLe4a/iNZusYGCXuVBKbCnnkW72R.jpg). Unsplash.
-- `decksy-film-rooftops.webp` — kamienice i dachy o zmierzchu; źródło: [zdjęcie](https://files.manuscdn.com/search-media/310519664109563115/9Dzn3ijBibojZPCXgqLe4a/yu7MkxsJrVX6onWqrPcLPC.jpg). Unsplash.
-- `decksy-film-walker.webp` — osoba idąca ulicą w wieczornym świetle; źródło: [zdjęcie](https://files.manuscdn.com/search-media/310519664109563115/9Dzn3ijBibojZPCXgqLe4a/ZVbycZGRkqVVFyMvN55FC9.jpg). Unsplash.
+`client/public/models/decksy-human-figure.glb` to autorski, stylizowany model 3D postaci wygenerowany dla otwierającej sekwencji Decksy. Strona ładuje go przez Three.js, animuje obrót zależnie od przewijania i pokazuje wokół niego krótkie hasła.

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { SlideCanvas } from "@/components/slides/SlideCanvas";
+import { DeckSculpture } from "@/components/landing/DeckSculpture";
 import { Button } from "@/components/ui-kit/Button";
 import { demoDecks } from "@/data/decks";
 import { getTheme, slideThemes } from "@/data/themes";
@@ -469,105 +470,132 @@ function ProcessTicker() {
   );
 }
 
-const filmBeats = [
+const introBeats = [
   {
     label: "01 — ZACZNIJ OD POMYSŁU",
-    title: "Najpierw jest myśl.",
-    description: "Jedno zdanie, które warto zamienić w opowieść.",
+    title: "Każda historia zaczyna się od jednej myśli.",
+    description: "Zatrzymaj ją. Nadaj jej kształt.",
     start: 0,
-    peak: 0.035,
-    fade: 0.29,
-    end: 0.39,
+    enter: 0.06,
+    leave: 0.28,
+    end: 0.35,
   },
   {
-    label: "02 — NADAJ JEJ RYTM",
-    title: "Potem pojawia się kierunek.",
-    description: "Każdy kolejny slajd prowadzi tam, gdzie trzeba.",
-    start: 0.27,
-    peak: 0.38,
-    fade: 0.61,
-    end: 0.73,
+    label: "02 — NADAJ JEJ FORMĘ",
+    title: "Rozłóż ją na dobre slajdy.",
+    description: "Wątki układają się w plan, który prowadzi dalej.",
+    start: 0.32,
+    enter: 0.38,
+    leave: 0.58,
+    end: 0.65,
   },
   {
     label: "03 — POKAŻ TO PO SWOJEMU",
-    title: "A na końcu — historia, która zostaje.",
-    description: "Z Twoim tonem, Twoim kadrem i Twoim pomysłem.",
-    start: 0.61,
-    peak: 0.73,
-    fade: 0.9,
+    title: "Złóż całość w opowieść, która zostaje.",
+    description: "Twój pomysł. Twój rytm. Twoja prezentacja.",
+    start: 0.64,
+    enter: 0.7,
+    leave: 0.94,
     end: 1,
   },
 ];
 
-const filmPhotos = [
-  { image: "/images/decksy-film-can.webp", alt: "Osoba trzymająca metaliczną puszkę napoju w ciemnym, nastrojowym świetle" },
-  { image: "/images/decksy-film-rooftops.webp", alt: "Gęsto zabudowane dachy kamienic o zmierzchu, rozświetlone ciepłymi lampami" },
-  { image: "/images/decksy-film-walker.webp", alt: "Sylwetka osoby idącej ulicą w stronę zachodzącego słońca" },
-];
-
-function FilmFrame({
+function IntroBeat({
   progress,
   index,
 }: {
   progress: MotionValue<number>;
   index: number;
 }) {
-  const beat = filmBeats[index];
-  const photo = filmPhotos[index];
+  const beat = introBeats[index];
   const opacity = useTransform(
     progress,
-    [beat.start, beat.peak, beat.fade, beat.end],
-    index === 0 ? [1, 1, 1, 0] : index === 2 ? [0, 1, 1, 1] : [0, 1, 1, 0]
+    [beat.start, beat.enter, beat.leave, beat.end],
+    index === 2 ? [0, 1, 1, 1] : index === 0 ? [1, 1, 1, 0] : [0, 1, 1, 0]
   );
-  const imageY = useTransform(progress, [beat.start, beat.end], [10, -34]);
-  const imageScale = useTransform(progress, [beat.start, beat.end], [1.04, 1.2]);
-  const imageTilt = useTransform(progress, [beat.start, beat.end], index === 0 ? [-8, 8] : [-1.5, 1.5]);
-  const textY = useTransform(
+  const y = useTransform(progress, [beat.start, beat.enter, beat.end], [24, 0, -12]);
+
+  return (
+    <motion.div className="absolute inset-0" style={{ opacity, y }}>
+      <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-lime/80 sm:text-[10px]">
+        {beat.label}
+      </p>
+      <h2 className="mt-4 max-w-[540px] font-serif text-[39px] leading-[0.98] tracking-[-0.035em] sm:text-[54px] lg:text-[66px]">
+        {beat.title}
+      </h2>
+      <p className="mt-4 max-w-[390px] text-[13px] leading-relaxed text-white/65 sm:text-[15px]">
+        {beat.description}
+      </p>
+    </motion.div>
+  );
+}
+
+const orbitNotes = [
+  {
+    label: "POMYSŁ",
+    detail: "zacznij od jednej myśli",
+    position: "left-[2%] top-[18%] sm:left-[6%] sm:top-[17%]",
+    start: 0,
+  },
+  {
+    label: "NARRACJA",
+    detail: "ułóż dobrą opowieść",
+    position: "right-[2%] top-[33%] sm:right-[3%] sm:top-[30%]",
+    start: 0.22,
+  },
+  {
+    label: "WŁASNY STYL",
+    detail: "wybierz swój charakter",
+    position: "left-[1%] top-[54%] sm:left-[5%] sm:top-[53%]",
+    start: 0.4,
+  },
+  {
+    label: "SLIDE PO SLIDE’ZIE",
+    detail: "każdy ma swój rytm",
+    position: "right-[1%] top-[68%] sm:right-[3%] sm:top-[65%]",
+    start: 0.58,
+  },
+  {
+    label: "GOTOWE DO POKAZANIA",
+    detail: "Twoja historia nabiera formy",
+    position: "left-[20%] top-[76%] sm:left-[29%] sm:top-[79%]",
+    start: 0.76,
+  },
+];
+
+function OrbitNote({
+  progress,
+  index,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+}) {
+  const note = orbitNotes[index];
+  const finalNote = index === orbitNotes.length - 1;
+  const end = finalNote ? 1.08 : note.start + 0.28;
+  const opacity = useTransform(
     progress,
-    [beat.start, beat.peak, beat.fade, beat.end],
-    [26, 0, 0, -12]
+    [note.start, note.start + 0.07, end - 0.06, end],
+    [index === 0 ? 1 : 0, 1, 1, finalNote ? 1 : 0]
   );
-  const tagOne = useTransform(progress, [beat.start + 0.08, beat.start + 0.14], [0, 1]);
-  const tagTwo = useTransform(progress, [beat.start + 0.16, beat.start + 0.22], [0, 1]);
-  const tagThree = useTransform(progress, [beat.start + 0.24, beat.start + 0.3], [0, 1]);
+  const y = useTransform(progress, [note.start, note.start + 0.09], [14, 0]);
+  const rotate = useTransform(
+    progress,
+    [note.start, note.start + 0.1],
+    [index % 2 === 0 ? -5 : 5, 0]
+  );
 
   return (
     <motion.div
-      className="absolute inset-0 overflow-hidden"
-      style={{ opacity }}
-      aria-hidden="true"
+      className={`absolute ${note.position} rounded-full border border-white/20 bg-[#171c14]/80 px-3 py-2 text-white shadow-[0_14px_42px_-24px_rgba(0,0,0,0.9)] backdrop-blur-md sm:px-4 sm:py-2.5`}
+      style={{ opacity, y, rotate }}
     >
-      <div className="absolute inset-0" style={{ perspective: "1400px" }}>
-        <motion.img
-          src={photo.image}
-          alt=""
-          loading="eager"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ scale: imageScale, y: imageY, rotateY: imageTilt }}
-        />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
-      <motion.span style={{ opacity: tagOne, y: useTransform(progress, [beat.start + 0.08, beat.start + 0.14], [22, 0]) }} className="absolute right-[12%] top-[22%] rounded-full border border-white/35 bg-black/25 px-4 py-2 font-mono text-[9px] tracking-[.16em] text-white backdrop-blur-sm">{index === 0 ? "POMYSŁ" : index === 1 ? "PLAN" : "A CO, GDYBY…"}</motion.span>
-      <motion.span style={{ opacity: tagTwo, y: useTransform(progress, [beat.start + 0.16, beat.start + 0.22], [22, 0]) }} className="absolute right-[18%] top-[34%] rounded-full border border-white/35 bg-black/25 px-4 py-2 font-mono text-[9px] tracking-[.16em] text-white backdrop-blur-sm">{index === 0 ? "ENERGIA" : index === 1 ? "PERSPEKTYWA" : "JEDEN KROK"}</motion.span>
-      <motion.span style={{ opacity: tagThree, y: useTransform(progress, [beat.start + 0.24, beat.start + 0.3], [22, 0]) }} className="absolute right-[14%] top-[46%] rounded-full border border-white/35 bg-black/25 px-4 py-2 font-mono text-[9px] tracking-[.16em] text-white backdrop-blur-sm">{index === 0 ? "HISTORIA" : index === 1 ? "KIERUNEK" : "NOWA HISTORIA"}</motion.span>
-      <motion.div
-        className="absolute inset-x-6 bottom-[16%] max-w-[760px] text-white sm:inset-x-12 lg:inset-x-20"
-        style={{ y: textY }}
-      >
-        <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-white/70 sm:text-[10px]">
-          {beat.label}
-        </p>
-        <h2 className="mt-4 max-w-[760px] font-serif text-[40px] leading-[0.98] tracking-[-0.035em] sm:text-[58px] lg:text-[76px]">
-          {beat.title}
-        </h2>
-        <p className="mt-4 max-w-[430px] text-[13px] leading-relaxed text-white/75 sm:text-[15px]">
-          {beat.description}
-        </p>
-      </motion.div>
-      <span className="absolute right-6 top-6 font-mono text-[9px] uppercase tracking-[0.18em] text-white/55 sm:right-12 sm:top-8">
-        {`DECKSY — FILM 0${index + 1} / 03`}
-      </span>
+      <p className="font-mono text-[8px] uppercase tracking-[0.15em] text-lime sm:text-[9px]">
+        {note.label}
+      </p>
+      <p className="mt-0.5 whitespace-nowrap text-[9px] text-white/65 sm:text-[10px]">
+        {note.detail}
+      </p>
     </motion.div>
   );
 }
@@ -584,33 +612,33 @@ function CinematicSequence() {
   if (shouldReduceMotion) {
     return (
       <section
-        aria-label="Trzy kadry tworzenia prezentacji"
-        className="grid gap-px bg-ink sm:grid-cols-3"
+        aria-label="Decksy — model prezentacji"
+        className="relative min-h-[calc(100svh-72px)] overflow-hidden bg-[#11140f] text-white"
       >
-        {filmBeats.map((beat, index) => (
-          <article
-            key={beat.label}
-            className="relative min-h-[340px] overflow-hidden"
-          >
-            <img
-              src={filmPhotos[index].image}
-              alt={filmPhotos[index].alt}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-            <div className="absolute inset-x-5 bottom-6 text-white sm:inset-x-6">
-              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
-                {beat.label}
-              </p>
-              <h2 className="mt-3 font-serif text-[30px] leading-none">
-                {beat.title}
-              </h2>
-              <p className="mt-2 text-[12px] text-white/70">
-                {beat.description}
-              </p>
-            </div>
-          </article>
-        ))}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_74%_45%,rgba(217,246,90,0.17),transparent_40%),linear-gradient(130deg,#11140f_12%,#181c15_100%)]" />
+        <div className="pointer-events-none absolute inset-0 grid-lines opacity-15" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[70%] opacity-80 sm:left-[35%] sm:w-[65%]">
+          <DeckSculpture animate={false} />
+          <div className="absolute left-[8%] top-[24%] rounded-full border border-white/20 bg-[#171c14]/75 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-lime backdrop-blur-md sm:left-[16%]">
+            POMYSŁ · NARRACJA · STYL
+          </div>
+          <div className="absolute bottom-[11%] right-[7%] rounded-full border border-white/20 bg-[#171c14]/75 px-3 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md sm:right-[16%]">
+            TWOJA HISTORIA
+          </div>
+        </div>
+        <div className="relative mx-auto flex min-h-[calc(100svh-72px)] max-w-[1320px] items-end px-5 pb-[13vh] pt-16 sm:px-8 sm:pb-[14vh] lg:items-center lg:pb-0">
+          <div className="max-w-[620px]">
+            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-lime/80 sm:text-[10px]">
+              DECKSY — POMYSŁ W RUCHU
+            </p>
+            <h2 className="mt-4 font-serif text-[40px] leading-[0.98] tracking-[-0.035em] sm:text-[58px] lg:text-[70px]">
+              Od jednej myśli do historii, która zostaje.
+            </h2>
+            <p className="mt-4 max-w-[410px] text-[14px] leading-relaxed text-white/65 sm:text-[15px]">
+              Decksy pomaga nadać pomysłom formę i zamienić je w prezentację.
+            </p>
+          </div>
+        </div>
       </section>
     );
   }
@@ -618,26 +646,47 @@ function CinematicSequence() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Przewijana historia Decksy"
-      className="relative h-[290svh] bg-ink"
+      aria-label="Przewijana historia tworzenia prezentacji w Decksy"
+      className="relative h-[285svh] bg-[#11140f]"
     >
       <p className="sr-only">
-        Trzy sceny: najpierw pojawia się pomysł, potem znajduje kierunek, a na
-        końcu staje się historią, która zostaje.
+        Przewijaj, aby zobaczyć, jak pojedyncza myśl układa się w plan slajdów,
+        a potem w gotową opowieść. Wokół trójwymiarowej postaci pojawiają się
+        hasła: pomysł, narracja, własny styl, slajd po slajdzie i gotowe do
+        pokazania.
       </p>
-      <div className="sticky top-[72px] h-[calc(100svh-72px)] min-h-[430px] overflow-hidden bg-ink text-white">
-        {filmBeats.map((beat, index) => (
-          <FilmFrame
-            key={beat.label}
-            progress={scrollYProgress}
-            index={index}
-          />
-        ))}
-        <div className="absolute bottom-6 right-6 z-10 flex items-center gap-3 sm:bottom-10 sm:right-12">
+      <div className="sticky top-[72px] h-[calc(100svh-72px)] min-h-[430px] overflow-hidden bg-[#11140f] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_42%,rgba(217,246,90,0.2),transparent_39%),radial-gradient(ellipse_at_47%_85%,rgba(116,139,76,0.12),transparent_45%),linear-gradient(130deg,#11140f_12%,#181c15_100%)]" />
+        <div className="pointer-events-none absolute inset-0 grid-lines opacity-15" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] sm:left-[35%] sm:h-full sm:w-[65%] lg:left-[46%] lg:w-[54%]">
+          <DeckSculpture progress={scrollYProgress} />
+          <div className="pointer-events-none absolute inset-0 z-10">
+            {orbitNotes.map((note, index) => (
+              <OrbitNote
+                key={note.label}
+                progress={scrollYProgress}
+                index={index}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="absolute left-5 top-6 z-20 font-mono text-[8px] uppercase tracking-[0.2em] text-white/45 sm:left-9 sm:top-8 sm:text-[9px]">
+          DECKSY <span className="px-1.5 text-lime/70">/</span> IDEAS IN MOTION
+        </div>
+        <div className="absolute inset-x-5 bottom-[15%] z-20 min-h-[210px] max-w-[610px] sm:inset-x-9 sm:bottom-[18%] sm:min-h-[260px] lg:inset-x-auto lg:bottom-auto lg:left-[9%] lg:top-1/2 lg:w-[44%] lg:-translate-y-1/2">
+          {introBeats.map((beat, index) => (
+            <IntroBeat
+              key={beat.label}
+              progress={scrollYProgress}
+              index={index}
+            />
+          ))}
+        </div>
+        <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 sm:bottom-9 sm:right-9">
           <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-white/50 sm:text-[9px]">
             Przewijaj
           </span>
-          <div className="h-16 w-px overflow-hidden bg-white/25 sm:h-20">
+          <div className="h-14 w-px overflow-hidden bg-white/20 sm:h-[72px]">
             <motion.div
               className="h-full w-full origin-top bg-lime"
               style={{ scaleY: progressScale }}
