@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
   type Variants,
 } from "framer-motion";
 import {
@@ -166,7 +170,16 @@ function HeroVisual() {
   }, []);
 
   return (
-    <div className="relative mx-auto w-full max-w-[600px] pb-7 pt-5">
+    <motion.div
+      initial={{ opacity: 0, x: 56, y: 20, scale: 0.95, rotate: 1.5 }}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+      transition={{
+        delay: 0.2,
+        duration: 1.05,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="relative mx-auto w-full max-w-[600px] pb-7 pt-5"
+    >
       <div className="pointer-events-none absolute -inset-x-8 inset-y-6 rounded-[48px] border border-ink/[0.07]" />
       <div className="pointer-events-none absolute -inset-x-14 inset-y-0 rounded-[56px] border border-ink/[0.045]" />
       <div className="relative z-0 mx-auto w-[88%] overflow-hidden rounded-[26px] border border-white/70 bg-[#d7d1c5] shadow-[0_32px_85px_-35px_rgba(10,11,13,0.48)] sm:w-[86%]">
@@ -263,8 +276,8 @@ function HeroVisual() {
         </div>
       </motion.div>
       <motion.div
-        animate={{ y: [0, -7, 0], rotate: [2, 3.2, 2] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ y: [0, -13, 0], rotate: [2, 4.4, 2] }}
+        transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
         className="absolute right-0 top-0 z-10 hidden w-[29%] overflow-hidden rounded-[16px] border-[5px] border-paper shadow-[0_18px_40px_-20px_rgba(10,11,13,0.5)] sm:block"
       >
         <img
@@ -303,7 +316,7 @@ function HeroVisual() {
           ))}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -336,7 +349,9 @@ function Hero() {
             className="display mt-7 max-w-[620px] text-[42px] leading-[0.96] sm:text-[58px] lg:text-[68px]"
           >
             Dobre pomysły zasługują na{" "}
-            <em className="font-serif font-normal text-ink/70">piękne</em>{" "}
+            <em className="hero-underline font-serif font-normal text-ink/70">
+              piękne
+            </em>{" "}
             slajdy.
           </motion.h1>
           <motion.p
@@ -422,6 +437,200 @@ function Hero() {
         </motion.div>
       </div>
     </motion.section>
+  );
+}
+
+function ProcessTicker() {
+  const steps = ["POMYSŁ", "NARRACJA", "STYL", "TWOJE SLAJDY"];
+  return (
+    <section className="overflow-hidden border-y border-white/10 bg-ink text-paper">
+      <p className="sr-only">
+        Od pomysłu, przez narrację i styl, do własnych slajdów.
+      </p>
+      <div className="animate-marquee flex w-max" aria-hidden="true">
+        {[0, 1].map(copy => (
+          <div
+            key={copy}
+            className="flex shrink-0 items-center gap-7 px-5 py-4 sm:gap-10 sm:px-8"
+          >
+            {steps.map(step => (
+              <span
+                key={`${copy}-${step}`}
+                className="flex items-center gap-7 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.2em] text-paper/70 sm:gap-10 sm:text-[10px]"
+              >
+                {step}
+                <span className="h-1.5 w-1.5 rotate-45 bg-lime" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const filmBeats = [
+  {
+    label: "01 — ZACZNIJ OD POMYSŁU",
+    title: "Najpierw jest myśl.",
+    description: "Jedno zdanie, które warto zamienić w opowieść.",
+    start: 0,
+    peak: 0.035,
+    fade: 0.29,
+    end: 0.39,
+  },
+  {
+    label: "02 — NADAJ JEJ RYTM",
+    title: "Potem pojawia się kierunek.",
+    description: "Każdy kolejny slajd prowadzi tam, gdzie trzeba.",
+    start: 0.27,
+    peak: 0.38,
+    fade: 0.61,
+    end: 0.73,
+  },
+  {
+    label: "03 — POKAŻ TO PO SWOJEMU",
+    title: "A na końcu — historia, która zostaje.",
+    description: "Z Twoim tonem, Twoim kadrem i Twoim pomysłem.",
+    start: 0.61,
+    peak: 0.73,
+    fade: 0.9,
+    end: 1,
+  },
+];
+
+function FilmFrame({
+  progress,
+  index,
+}: {
+  progress: MotionValue<number>;
+  index: number;
+}) {
+  const beat = filmBeats[index];
+  const scene = photoStories[index];
+  const opacity = useTransform(
+    progress,
+    [beat.start, beat.peak, beat.fade, beat.end],
+    index === 0 ? [1, 1, 1, 0] : index === 2 ? [0, 1, 1, 1] : [0, 1, 1, 0]
+  );
+  const scale = useTransform(progress, [beat.start, beat.end], [1.02, 1.16]);
+  const imageY = useTransform(progress, [beat.start, beat.end], [10, -34]);
+  const textY = useTransform(
+    progress,
+    [beat.start, beat.peak, beat.fade, beat.end],
+    [26, 0, 0, -12]
+  );
+
+  return (
+    <motion.div
+      className="absolute inset-0 overflow-hidden"
+      style={{ opacity }}
+      aria-hidden="true"
+    >
+      <motion.img
+        src={scene.image}
+        alt=""
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ scale, y: imageY }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15" />
+      <motion.div
+        className="absolute inset-x-6 bottom-[16%] max-w-[760px] text-white sm:inset-x-12 lg:inset-x-20"
+        style={{ y: textY }}
+      >
+        <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-white/70 sm:text-[10px]">
+          {beat.label}
+        </p>
+        <h2 className="mt-4 max-w-[760px] font-serif text-[40px] leading-[0.98] tracking-[-0.035em] sm:text-[58px] lg:text-[76px]">
+          {beat.title}
+        </h2>
+        <p className="mt-4 max-w-[430px] text-[13px] leading-relaxed text-white/75 sm:text-[15px]">
+          {beat.description}
+        </p>
+      </motion.div>
+      <span className="absolute right-6 top-6 font-mono text-[9px] uppercase tracking-[0.18em] text-white/55 sm:right-12 sm:top-8">
+        {`DECKSY — FILM 0${index + 1} / 03`}
+      </span>
+    </motion.div>
+  );
+}
+
+function CinematicSequence() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const progressScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  if (shouldReduceMotion) {
+    return (
+      <section
+        aria-label="Trzy kadry tworzenia prezentacji"
+        className="grid gap-px bg-ink sm:grid-cols-3"
+      >
+        {filmBeats.map((beat, index) => (
+          <article
+            key={beat.label}
+            className="relative min-h-[340px] overflow-hidden"
+          >
+            <img
+              src={photoStories[index].image}
+              alt={photoStories[index].alt}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+            <div className="absolute inset-x-5 bottom-6 text-white sm:inset-x-6">
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">
+                {beat.label}
+              </p>
+              <h2 className="mt-3 font-serif text-[30px] leading-none">
+                {beat.title}
+              </h2>
+              <p className="mt-2 text-[12px] text-white/70">
+                {beat.description}
+              </p>
+            </div>
+          </article>
+        ))}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Przewijana historia Decksy"
+      className="relative h-[290svh] bg-ink"
+    >
+      <p className="sr-only">
+        Trzy sceny: najpierw pojawia się pomysł, potem znajduje kierunek, a na
+        końcu staje się historią, która zostaje.
+      </p>
+      <div className="sticky top-[72px] h-[calc(100svh-72px)] min-h-[430px] overflow-hidden bg-ink text-white">
+        {filmBeats.map((beat, index) => (
+          <FilmFrame
+            key={beat.label}
+            progress={scrollYProgress}
+            index={index}
+          />
+        ))}
+        <div className="absolute bottom-6 right-6 z-10 flex items-center gap-3 sm:bottom-10 sm:right-12">
+          <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-white/50 sm:text-[9px]">
+            Przewijaj
+          </span>
+          <div className="h-16 w-px overflow-hidden bg-white/25 sm:h-20">
+            <motion.div
+              className="h-full w-full origin-top bg-lime"
+              style={{ scaleY: progressScale }}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -1038,6 +1247,8 @@ export default function Landing() {
         <Nav />
         <main>
           <Hero />
+          <CinematicSequence />
+          <ProcessTicker />
           <PhotoGallery />
           <Capabilities />
           <Steps />
