@@ -51,6 +51,6 @@ Cel: wizualny prototyp aplikacji webowej do tworzenia prezentacji z pomocą AI. 
 - [x] „zrób ja super ładna taką premium” — odświeżony landing Decksy ma spójny, wyrafinowany styl redakcyjny, wyraźną typografię, dopracowaną hierarchię i responsywny układ, zachowując dotychczasowe ścieżki oraz funkcje.
 - [x] „z prawdziwymi zdj i animacjami i wogóle” — landing wykorzystuje prawdziwe zdjęcia, lokalnie zoptymalizowane obrazy, animowany podgląd i płynne efekty interakcji z obsługą ograniczenia ruchu.
 - [x] „zapomnij już o tej puszce i reszcie […] dodaj jakiś model 3d i animacje z nim zamiast tej co ja teraz dodałeś i wymyśl samemu jakoś tą animację” — otwierającą sekwencję przed hero zastępuje autorski model 3D z animacją reagującą na przewijanie; zdjęcia w przykładowych prezentacjach pozostają.
-- [x] „daj figurę człowieka w 3 d i w okół niego napisy” — zamiast rzeźby slajdów intro przedstawia stylizowaną postać 3D, a krótkie hasła pojawiają się wokół niej w rytm przewijania.
-- [x] „zmień ten model i spraw żeby tekst na siebie nie nachodził” — postać 3D ma odświeżoną oprawę, a etykiety zajmują osobne, responsywne pola, by się nie nakładały.
+- [x] „Zapomnij o człowieku, daj tam jakiś inny model 3D — ten pierwszy był git” — przywrócono oryginalną rzeźbę z warstw slajdów; animacja przewijana i otaczające ją hasła pozostają.
+- [x] „zmień ten model i spraw żeby tekst na siebie nie nachodził” — napisy zajmują osobne, responsywne pola, by się nie nakładały.
 - [x] Fałszywe logotypy klientów, oceny i rekomendacje zastąpiono opisem produktu i demonstracyjnymi przykładami.
