@@ -74,7 +74,7 @@ export function DeckSculpture({
     });
 
     new GLTFLoader().load(
-      "/models/decksy-human-figure.glb",
+      "/models/decksy-human-figure-editorial.glb",
       gltf => {
         if (disposed) return;
         const model = gltf.scene;

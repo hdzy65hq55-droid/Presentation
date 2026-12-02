@@ -9,4 +9,4 @@ Fotografie pobrano z wyników wyszukiwania Unsplash, zoptymalizowano do formatu 
 
 `decksy-mark.png` to znak marki Decksy przygotowany w tym projekcie.
 
-`client/public/models/decksy-human-figure.glb` to autorski, stylizowany model 3D postaci wygenerowany dla otwierającej sekwencji Decksy. Strona ładuje go przez Three.js, animuje obrót zależnie od przewijania i pokazuje wokół niego krótkie hasła.
+`client/public/models/decksy-human-figure-editorial.glb` to zastępczy, stylizowany model 3D postaci wygenerowany dla otwierającej sekwencji Decksy. Strona ładuje go przez Three.js, animuje obrót zależnie od przewijania i pokazuje wokół niego krótkie hasła.

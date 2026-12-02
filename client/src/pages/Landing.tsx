@@ -534,31 +534,31 @@ const orbitNotes = [
   {
     label: "POMYSŁ",
     detail: "zacznij od jednej myśli",
-    position: "left-[2%] top-[18%] sm:left-[6%] sm:top-[17%]",
+    slot: "col-start-1 row-start-1 self-start justify-self-start",
     start: 0,
   },
   {
     label: "NARRACJA",
     detail: "ułóż dobrą opowieść",
-    position: "right-[2%] top-[33%] sm:right-[3%] sm:top-[30%]",
+    slot: "col-start-2 row-start-1 self-start justify-self-end",
     start: 0.22,
   },
   {
     label: "WŁASNY STYL",
     detail: "wybierz swój charakter",
-    position: "left-[1%] top-[54%] sm:left-[5%] sm:top-[53%]",
+    slot: "col-start-1 row-start-2 self-center justify-self-start",
     start: 0.4,
   },
   {
     label: "SLIDE PO SLIDE’ZIE",
     detail: "każdy ma swój rytm",
-    position: "right-[1%] top-[68%] sm:right-[3%] sm:top-[65%]",
+    slot: "col-start-2 row-start-2 self-center justify-self-end",
     start: 0.58,
   },
   {
     label: "GOTOWE DO POKAZANIA",
     detail: "Twoja historia nabiera formy",
-    position: "left-[20%] top-[76%] sm:left-[29%] sm:top-[79%]",
+    slot: "col-span-2 row-start-3 self-end justify-self-center",
     start: 0.76,
   },
 ];
@@ -587,13 +587,13 @@ function OrbitNote({
 
   return (
     <motion.div
-      className={`absolute ${note.position} rounded-full border border-white/20 bg-[#171c14]/80 px-3 py-2 text-white shadow-[0_14px_42px_-24px_rgba(0,0,0,0.9)] backdrop-blur-md sm:px-4 sm:py-2.5`}
+      className={`relative h-fit w-[min(100%,148px)] min-w-0 rounded-2xl border border-white/20 bg-[#171c14]/85 px-2.5 py-2 text-white shadow-[0_14px_42px_-24px_rgba(0,0,0,0.9)] backdrop-blur-md sm:w-[156px] sm:px-3 sm:py-2.5`}
       style={{ opacity, y, rotate }}
     >
-      <p className="font-mono text-[8px] uppercase tracking-[0.15em] text-lime sm:text-[9px]">
+      <p className="break-words font-mono text-[8px] uppercase leading-tight tracking-[0.12em] text-lime sm:text-[9px]">
         {note.label}
       </p>
-      <p className="mt-0.5 whitespace-nowrap text-[9px] text-white/65 sm:text-[10px]">
+      <p className="mt-1 text-[9px] leading-[1.25] text-white/65 sm:text-[10px]">
         {note.detail}
       </p>
     </motion.div>
@@ -658,9 +658,9 @@ function CinematicSequence() {
       <div className="sticky top-[72px] h-[calc(100svh-72px)] min-h-[430px] overflow-hidden bg-[#11140f] text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_76%_42%,rgba(217,246,90,0.2),transparent_39%),radial-gradient(ellipse_at_47%_85%,rgba(116,139,76,0.12),transparent_45%),linear-gradient(130deg,#11140f_12%,#181c15_100%)]" />
         <div className="pointer-events-none absolute inset-0 grid-lines opacity-15" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] sm:left-[35%] sm:h-full sm:w-[65%] lg:left-[46%] lg:w-[54%]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%] sm:left-[35%] sm:h-full sm:w-[65%] lg:left-[55%] lg:w-[45%]">
           <DeckSculpture progress={scrollYProgress} />
-          <div className="pointer-events-none absolute inset-0 z-10">
+          <div className="pointer-events-none absolute inset-0 z-10 grid grid-cols-2 grid-rows-3 gap-x-2 px-2 pb-[24%] pt-[9%] sm:gap-x-4 sm:px-4 sm:pb-[20%] lg:pb-[10%]">
             {orbitNotes.map((note, index) => (
               <OrbitNote
                 key={note.label}
