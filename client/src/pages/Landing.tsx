@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  type Variants,
+} from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -84,6 +89,22 @@ function useReveal() {
   }, []);
 }
 
+const heroStackVariants: Variants = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.12, delayChildren: 0.08 },
+  },
+};
+
+const heroItemVariants: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.72, ease: "easeOut" },
+  },
+};
+
 function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/[0.08] bg-paper/85 backdrop-blur-xl">
@@ -136,9 +157,10 @@ function HeroVisual() {
   );
   const slide = slides[sceneIndex % slides.length];
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
       () => setSceneIndex(value => (value + 1) % photoStories.length),
-      5600
+      6400
     );
     return () => window.clearInterval(timer);
   }, []);
@@ -287,12 +309,20 @@ function HeroVisual() {
 
 function Hero() {
   return (
-    <section className="relative isolate overflow-hidden">
+    <motion.section
+      initial="hidden"
+      animate="show"
+      variants={heroStackVariants}
+      className="relative isolate overflow-hidden"
+    >
       <div className="pointer-events-none absolute inset-0 grid-lines opacity-40" />
-      <div className="pointer-events-none absolute -right-56 top-10 -z-10 h-[660px] w-[660px] rounded-full bg-[radial-gradient(circle,rgba(217,246,90,0.44),transparent_65%)] blur-3xl" />
+      <div className="animate-drift pointer-events-none absolute -right-56 top-10 -z-10 h-[660px] w-[660px] rounded-full bg-[radial-gradient(circle,rgba(217,246,90,0.44),transparent_65%)] blur-3xl" />
       <div className="relative mx-auto grid max-w-[1320px] gap-9 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12 lg:pb-28 lg:pt-20">
         <div className="relative z-20 min-w-0">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white/65 px-3 py-1.5 shadow-sm shadow-ink/[0.025]">
+          <motion.div
+            variants={heroItemVariants}
+            className="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white/65 px-3 py-1.5 shadow-sm shadow-ink/[0.025]"
+          >
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-deep opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-deep" />
@@ -300,26 +330,45 @@ function Hero() {
             <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/55 sm:text-[10px]">
               Mniej formatowania. Więcej pomysłu.
             </span>
-          </div>
-          <h1 className="display mt-7 max-w-[620px] text-[42px] leading-[0.96] sm:text-[58px] lg:text-[68px]">
+          </motion.div>
+          <motion.h1
+            variants={heroItemVariants}
+            className="display mt-7 max-w-[620px] text-[42px] leading-[0.96] sm:text-[58px] lg:text-[68px]"
+          >
             Dobre pomysły zasługują na{" "}
             <em className="font-serif font-normal text-ink/70">piękne</em>{" "}
             slajdy.
-          </h1>
-          <p className="mt-6 max-w-[510px] text-[15.5px] leading-[1.75] text-ink/60 sm:text-[16.5px]">
+          </motion.h1>
+          <motion.p
+            variants={heroItemVariants}
+            className="mt-6 max-w-[510px] text-[15.5px] leading-[1.75] text-ink/60 sm:text-[16.5px]"
+          >
             Napisz, o czym chcesz opowiedzieć. Decksy pomoże ułożyć historię,
             dobierze styl i przygotuje prezentację, którą z przyjemnością
             pokażesz.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          </motion.p>
+          <motion.div
+            variants={heroItemVariants}
+            className="mt-8 flex flex-wrap items-center gap-3"
+          >
             <Link href="/create">
               <Button
                 variant="ink"
                 size="lg"
-                className="gap-2 shadow-[0_12px_26px_-16px_rgba(10,11,13,0.75)]"
+                className="gap-2 shadow-[0_12px_26px_-16px_rgba(10,11,13,0.75)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 Stwórz swoją prezentację
-                <ArrowRight className="h-4 w-4" />
+                <motion.span
+                  animate={{ x: [0, 3, 0] }}
+                  transition={{
+                    duration: 1.4,
+                    repeat: Infinity,
+                    repeatDelay: 2,
+                  }}
+                  className="inline-flex"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </motion.span>
               </Button>
             </Link>
             <Link href={`/editor/${heroDeck.id}`}>
@@ -328,16 +377,22 @@ function Hero() {
                 Zobacz, jak działa
               </Button>
             </Link>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-ink/50">
+          </motion.div>
+          <motion.div
+            variants={heroItemVariants}
+            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-ink/50"
+          >
             <span className="flex items-center gap-1.5">
               <Check className="h-3.5 w-3.5 text-[#829b3e]" /> Bez karty i
               rejestracji
             </span>
             <span className="h-1 w-1 rounded-full bg-ink/20" />
             <span>Działa od razu w przeglądarce</span>
-          </div>
-          <div className="mt-11 grid max-w-[440px] grid-cols-3 border-t border-ink/10 pt-5">
+          </motion.div>
+          <motion.div
+            variants={heroItemVariants}
+            className="mt-11 grid max-w-[440px] grid-cols-3 border-t border-ink/10 pt-5"
+          >
             {[
               ["8", "układów slajdów"],
               ["6", "gotowych motywów"],
@@ -357,13 +412,16 @@ function Hero() {
                 </p>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
-        <div className="relative z-10 lg:pl-1">
+        <motion.div
+          variants={heroItemVariants}
+          className="relative z-10 lg:pl-1"
+        >
           <HeroVisual />
-        </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -390,6 +448,7 @@ function PhotoGallery() {
           {photoStories.map((story, index) => (
             <article
               key={story.image}
+              style={{ transitionDelay: `${index * 110}ms` }}
               className={cn(
                 "reveal group min-w-0",
                 story.size,
