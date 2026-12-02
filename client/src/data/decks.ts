@@ -25,6 +25,8 @@ export type Slide = {
   columns?: Column[];
   steps?: Step[];
   notes?: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 export type Deck = {
@@ -130,6 +132,8 @@ export const demoDecks: Deck[] = [
         title: "Jedno źródło prawdy",
         subtitle:
           "Dokumenty, dane i decyzje w jednym miejscu — z jasnym właścicielem każdej sekcji.",
+        image: "/images/decksy-stilllife.webp",
+        imageAlt: "Ciepłe, redakcyjne martwe światło i starannie dobrane detale",
       }),
       sl("bullets", {
         kicker: "Ryzyka",
@@ -189,6 +193,8 @@ export const demoDecks: Deck[] = [
         kicker: "Znak",
         title: "Działa w 16 pikselach",
         subtitle: "Uproszczona forma, która nie traci charakteru na ekranie telefonu.",
+        image: "/images/decksy-garden.webp",
+        imageAlt: "Nowoczesna architektura otoczona zielenią",
       }),
       sl("timeline", {
         kicker: "Wdrożenie",
@@ -223,6 +229,13 @@ export const demoDecks: Deck[] = [
         kicker: "Warsztat",
         title: "Feedback, który nie rani",
         subtitle: "Trzy narzędzia dla zespołów, które chcą mówić wprost",
+      }),
+      sl("image", {
+        kicker: "Perspektywa",
+        title: "Rozmowa zaczyna się od przestrzeni",
+        subtitle: "Dobre warunki pomagają zobaczyć więcej niż sam problem.",
+        image: "/images/decksy-garden.webp",
+        imageAlt: "Spokojny, zaprojektowany ogród przy współczesnym budynku",
       }),
       sl("bullets", {
         kicker: "Problem",
@@ -307,6 +320,8 @@ export const demoDecks: Deck[] = [
         kicker: "Retencja",
         title: "Krzywa, która przestała spadać",
         subtitle: "Największy skok w 6. dniu — dokładnie tam, gdzie zaczyna się współpraca zespołowa.",
+        image: "/images/decksy-mountains.webp",
+        imageAlt: "Górski brzeg i spokojna woda jako metafora trwałego wzrostu",
       }),
       sl("comparison", {
         kicker: "Kanały",
@@ -406,6 +421,8 @@ export const demoDecks: Deck[] = [
         kicker: "Doświadczenie",
         title: "Pierwsze 90 sekund",
         subtitle: "Ekran startowy prowadzi do gotowego projektu — bez pytań, bez konfiguracji.",
+        image: "/images/decksy-coast.webp",
+        imageAlt: "Nadmorska miejscowość na klifie skąpana w ciepłym świetle",
       }),
       sl("bullets", {
         kicker: "Ryzyka",
@@ -432,6 +449,13 @@ export const demoDecks: Deck[] = [
         kicker: "Warsztat / 60 min",
         title: "Dane są tłem. Decyzja jest historią.",
         subtitle: "Pięć zasad, które zamieniają raport w rozmowę",
+      }),
+      sl("image", {
+        kicker: "Punkt widzenia",
+        title: "Zobacz opowieść szerzej",
+        subtitle: "Dane nabierają znaczenia, kiedy widać ich kontekst.",
+        image: "/images/decksy-coast.webp",
+        imageAlt: "Wybrzeże z małą miejscowością nad wodą",
       }),
       sl("bullets", {
         kicker: "Zasada 1",

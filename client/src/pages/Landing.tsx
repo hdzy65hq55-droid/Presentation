@@ -507,7 +507,6 @@ function FilmFrame({
   index: number;
 }) {
   const beat = filmBeats[index];
-  const scene = photoStories[index];
   const opacity = useTransform(
     progress,
     [beat.start, beat.peak, beat.fade, beat.end],
@@ -520,6 +519,12 @@ function FilmFrame({
     [beat.start, beat.peak, beat.fade, beat.end],
     [26, 0, 0, -12]
   );
+  const canSpin = useTransform(progress, [0, 0.34], [-18, 390]);
+  const cityRise = useTransform(progress, [0.31, 0.66], [120, 0]);
+  const walkerX = useTransform(progress, [0.63, 1], [-160, 300]);
+  const thoughtOne = useTransform(progress, [0.69, 0.74], [0, 1]);
+  const thoughtTwo = useTransform(progress, [0.77, 0.83], [0, 1]);
+  const thoughtThree = useTransform(progress, [0.86, 0.92], [0, 1]);
 
   return (
     <motion.div
@@ -527,15 +532,61 @@ function FilmFrame({
       style={{ opacity }}
       aria-hidden="true"
     >
-      <motion.img
-        src={scene.image}
-        alt=""
-        loading="eager"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ scale, y: imageY }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_35%,#444436_0%,#171916_47%,#101110_100%)]" />
+      <div className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "radial-gradient(ellipse at center, black, transparent 80%)" }} />
+      {index === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center" style={{ perspective: "1100px" }}>
+          <motion.div style={{ rotateY: canSpin, rotateZ: useTransform(progress, [0, 0.34], [-7, 9]) }} className="relative h-[min(52svh,390px)] w-[min(29vw,210px)] min-w-[150px] rounded-[30px] border border-white/55 bg-[linear-gradient(90deg,#8a8b82_0%,#f3f0df_18%,#c8c7ba_38%,#f8f5e6_60%,#86877f_100%)] shadow-[0_42px_100px_-35px_rgba(0,0,0,.8)]">
+            <div className="absolute -top-2 left-[7%] h-4 w-[86%] rounded-[50%] border border-white/50 bg-[linear-gradient(#f5f3e9,#878a85)]" />
+            <div className="absolute top-[9%] left-1/2 h-[5px] w-10 -translate-x-1/2 rounded-full border border-black/30 bg-[#77786f]" />
+            <div className="absolute inset-x-0 top-[34%] border-y border-black/15 bg-[#d9f65a] py-5 text-center text-ink shadow-lg">
+              <div className="font-mono text-[9px] tracking-[.3em]">DECKSY</div>
+              <div className="mt-1 font-serif text-4xl leading-none">idea</div>
+              <div className="mt-2 font-mono text-[8px] tracking-[.2em]">SPARK / 01</div>
+            </div>
+            <div className="absolute bottom-2 left-[7%] h-4 w-[86%] rounded-[50%] border border-white/40 bg-gradient-to-b from-[#c8c7ba] to-[#77786f]" />
+          </motion.div>
+          {[
+            ["POMYSŁ", "left-[12%] top-[27%]", 0.08],
+            ["ENERGIA", "right-[12%] top-[34%]", 0.17],
+            ["HISTORIA", "right-[16%] bottom-[24%]", 0.26],
+          ].map(([label, position, at]) => (
+            <motion.span key={label} style={{ opacity: useTransform(progress, [Number(at), Number(at) + 0.05], [0, 1]), y: useTransform(progress, [Number(at), Number(at) + 0.08], [24, 0]) }} className={`absolute ${position} rounded-full border border-white/25 bg-white/10 px-4 py-2 font-mono text-[10px] tracking-[.18em] text-white backdrop-blur-sm`}>{label}</motion.span>
+          ))}
+        </div>
+      )}
+      {index === 1 && (
+        <div className="absolute inset-x-0 bottom-[16%] flex h-[54%] items-end justify-center gap-2 overflow-hidden px-6 sm:gap-4" aria-hidden="true">
+          {[
+            { h: "48%", w: "19%", roof: "#bd774b" },
+            { h: "76%", w: "22%", roof: "#d7a16e" },
+            { h: "60%", w: "18%", roof: "#8eaa8c" },
+            { h: "90%", w: "20%", roof: "#d9f65a" },
+            { h: "65%", w: "18%", roof: "#b47765" },
+          ].map((house, houseIndex) => (
+            <motion.div key={houseIndex} style={{ height: house.h, width: house.w, y: cityRise, backgroundColor: "#22241f" }} className="relative flex shrink-0 flex-col items-center justify-evenly border-x border-t border-white/15 shadow-2xl">
+              <div className="absolute -top-3 h-3 w-[112%]" style={{ backgroundColor: house.roof, clipPath: "polygon(50% 0,100% 100%,0 100%)" }} />
+              {[0, 1, 2].map(window => <div key={window} className="h-3 w-3 rounded-sm bg-[#f6d991] shadow-[0_0_18px_#f6d991] sm:h-5 sm:w-5" />)}
+            </motion.div>
+          ))}
+          <motion.span style={{ opacity: useTransform(progress, [0.4, 0.47], [0, 1]), y: useTransform(progress, [0.4, 0.48], [22, 0]) }} className="absolute left-[12%] top-0 rounded-full bg-[#d9f65a] px-4 py-2 font-mono text-[9px] tracking-[.16em] text-ink">PLAN</motion.span>
+          <motion.span style={{ opacity: useTransform(progress, [0.49, 0.56], [0, 1]), y: useTransform(progress, [0.49, 0.57], [22, 0]) }} className="absolute right-[12%] top-[12%] rounded-full border border-white/35 bg-white/10 px-4 py-2 font-mono text-[9px] tracking-[.16em] text-white backdrop-blur-sm">PERSPEKTYWA</motion.span>
+        </div>
+      )}
+      {index === 2 && (
+        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-x-0 bottom-[16%] h-px bg-white/30" />
+          <motion.svg viewBox="0 0 200 300" className="absolute bottom-[16%] left-1/2 h-[52%] w-[150px] -translate-x-1/2" style={{ x: walkerX }} fill="none" stroke="#d9f65a" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="100" cy="38" r="22" fill="#d9f65a" stroke="none" />
+            <path d="M100 65 L100 155 M100 85 L64 122 M100 85 L136 112" strokeWidth="14" />
+            <motion.path d="M100 155 L66 226 L44 278" strokeWidth="14" style={{ rotate: useTransform(progress, [0.65, 1], [-12, 15]), transformOrigin: "100px 155px" }} />
+            <motion.path d="M100 155 L132 224 L158 270" strokeWidth="14" style={{ rotate: useTransform(progress, [0.65, 1], [14, -14]), transformOrigin: "100px 155px" }} />
+          </motion.svg>
+          {["A CO, GDYBY…", "JEDEN KROK", "NOWA HISTORIA"].map((thought, thoughtIndex) => (
+            <motion.div key={thought} style={{ opacity: [thoughtOne, thoughtTwo, thoughtThree][thoughtIndex], y: useTransform(progress, [0.7 + thoughtIndex * 0.08, 0.8 + thoughtIndex * 0.08], [34, -12]), x: useTransform(progress, [0.7, 1], [0, thoughtIndex * 34]) }} className={`absolute left-1/2 rounded-[22px] border border-white/20 bg-white/10 px-4 py-3 font-mono text-[9px] tracking-[.12em] text-white backdrop-blur-md ${thoughtIndex === 0 ? "top-[18%]" : thoughtIndex === 1 ? "top-[31%]" : "top-[12%]"}`}>{thought}</motion.div>
+          ))}
+        </div>
+      )}
       <motion.div
         className="absolute inset-x-6 bottom-[16%] max-w-[760px] text-white sm:inset-x-12 lg:inset-x-20"
         style={{ y: textY }}

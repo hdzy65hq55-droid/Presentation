@@ -952,11 +952,26 @@ export function SlideCanvas({
                 <Footer theme={theme} page={page} />
               </div>
               <div style={{ position: "relative", overflow: "hidden" }}>
+                {slide.image && (
+                  <img
+                    src={slide.image}
+                    alt={slide.imageAlt ?? "Fotografia do przykładowej prezentacji Decksy"}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
                 <div
                   style={{
                     position: "absolute",
                     inset: 0,
-                    background: `linear-gradient(150deg, ${theme.accent} 0%, ${theme.surface} 55%, ${theme.bg} 100%)`,
+                    background: slide.image
+                      ? "linear-gradient(180deg, rgba(10,11,13,0.04) 30%, rgba(10,11,13,0.3) 100%)"
+                      : `linear-gradient(150deg, ${theme.accent} 0%, ${theme.surface} 55%, ${theme.bg} 100%)`,
                   }}
                 />
                 <div
@@ -968,6 +983,7 @@ export function SlideCanvas({
                     border: `${u(1)} solid ${theme.ink}33`,
                     left: u(40),
                     top: u(70),
+                    display: slide.image ? "none" : undefined,
                   }}
                 />
                 <div
@@ -979,6 +995,7 @@ export function SlideCanvas({
                     border: `${u(1)} solid ${theme.ink}33`,
                     left: u(120),
                     top: u(150),
+                    display: slide.image ? "none" : undefined,
                   }}
                 />
                 <div
@@ -991,6 +1008,7 @@ export function SlideCanvas({
                     opacity: 0.92,
                     left: u(210),
                     top: u(240),
+                    display: slide.image ? "none" : undefined,
                   }}
                 />
                 <div
@@ -1006,7 +1024,7 @@ export function SlideCanvas({
                     opacity: 0.55,
                   }}
                 >
-                  Ilustracja / 01
+                  {slide.image ? "Fotografia · 01" : "Ilustracja / 01"}
                 </div>
               </div>
             </div>
