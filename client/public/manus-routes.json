@@ -1,6 +1,6 @@
 {
   "routes": [
-    { "path": "/", "title": "Slidely — prezentacje z AI" },
+    { "path": "/", "title": "Decksy — prezentacje, które robią wrażenie" },
     { "path": "/app", "title": "Biblioteka prezentacji" },
     { "path": "/create", "title": "Kreator AI" },
     { "path": "/editor/:id", "title": "Edytor slajdów" },

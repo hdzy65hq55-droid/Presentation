@@ -14,7 +14,14 @@ type EditableProps = {
   multiline?: boolean;
 };
 
-function Ed({ value, onChange, style, className, as = "div", multiline = false }: EditableProps) {
+function Ed({
+  value,
+  onChange,
+  style,
+  className,
+  as = "div",
+  multiline = false,
+}: EditableProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,11 +51,11 @@ function Ed({ value, onChange, style, className, as = "div", multiline = false }
       spellCheck={false}
       className={cn("editable", className)}
       style={style}
-      onBlur={(event) => {
+      onBlur={event => {
         const next = event.currentTarget.innerText.replace(/\s+/g, " ").trim();
         if (next !== value) onChange(next);
       }}
-      onKeyDown={(event) => {
+      onKeyDown={event => {
         if (event.key === "Escape") event.currentTarget.blur();
         if (event.key === "Enter" && !multiline) {
           event.preventDefault();
@@ -64,7 +71,13 @@ function Motif({ theme }: { theme: SlideTheme }) {
 
   if (motif === "rule") {
     return (
-      <div style={{ position: "absolute", inset: u(34), border: `${u(1)} solid ${ink}22` }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: u(34),
+          border: `${u(1)} solid ${ink}22`,
+        }}
+      >
         <div
           style={{
             position: "absolute",
@@ -99,7 +112,8 @@ function Motif({ theme }: { theme: SlideTheme }) {
           inset: 0,
           backgroundImage: `linear-gradient(to right, ${ink}0d 1px, transparent 1px), linear-gradient(to bottom, ${ink}0d 1px, transparent 1px)`,
           backgroundSize: `${u(80)} ${u(80)}`,
-          maskImage: "radial-gradient(ellipse at 70% 30%, black 10%, transparent 72%)",
+          maskImage:
+            "radial-gradient(ellipse at 70% 30%, black 10%, transparent 72%)",
         }}
       />
     );
@@ -182,7 +196,8 @@ function Motif({ theme }: { theme: SlideTheme }) {
           inset: 0,
           backgroundImage: `radial-gradient(${ink}22 1.2px, transparent 1.2px)`,
           backgroundSize: `${u(26)} ${u(26)}`,
-          maskImage: "radial-gradient(ellipse at 80% 20%, black 5%, transparent 60%)",
+          maskImage:
+            "radial-gradient(ellipse at 80% 20%, black 5%, transparent 60%)",
         }}
       />
     );
@@ -190,7 +205,7 @@ function Motif({ theme }: { theme: SlideTheme }) {
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      {[0.333, 0.666].map((x) => (
+      {[0.333, 0.666].map(x => (
         <div
           key={x}
           style={{
@@ -229,13 +244,20 @@ function Footer({
     >
       <div style={{ display: "flex", alignItems: "center", gap: u(10) }}>
         <span
-          style={{ width: u(7), height: u(7), background: theme.accent, display: "inline-block" }}
+          style={{
+            width: u(7),
+            height: u(7),
+            background: theme.accent,
+            display: "inline-block",
+          }}
         />
-        Slidely
+        Decksy
       </div>
       {page ? (
         <div style={{ display: "flex", alignItems: "center", gap: u(8) }}>
-          <span style={{ color: theme.ink }}>{String(page.index + 1).padStart(2, "0")}</span>
+          <span style={{ color: theme.ink }}>
+            {String(page.index + 1).padStart(2, "0")}
+          </span>
           <span style={{ opacity: 0.5 }}>/</span>
           <span>{String(page.total).padStart(2, "0")}</span>
         </div>
@@ -244,7 +266,15 @@ function Footer({
   );
 }
 
-function Kicker({ theme, text, style }: { theme: SlideTheme; text: string; style?: React.CSSProperties }) {
+function Kicker({
+  theme,
+  text,
+  style,
+}: {
+  theme: SlideTheme;
+  text: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <div
       style={{
@@ -269,11 +299,18 @@ type SlideCanvasProps = {
   onPatch?: (patch: Partial<Slide>) => void;
 };
 
-export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCanvasProps) {
+export function SlideCanvas({
+  slide,
+  theme,
+  className,
+  page,
+  onPatch,
+}: SlideCanvasProps) {
   const editable = Boolean(onPatch);
   const titleSize = (base: number) => {
     const length = (slide.title ?? "").length;
-    const shrink = length > 72 ? 0.72 : length > 52 ? 0.84 : length > 36 ? 0.93 : 1;
+    const shrink =
+      length > 72 ? 0.72 : length > 52 ? 0.84 : length > 36 ? 0.93 : 1;
     const monoAdjust = theme.id === "mono" ? 0.82 : 1;
     return u(base * shrink * monoAdjust);
   };
@@ -304,17 +341,23 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 flexDirection: "column",
               }}
             >
-              <Kicker theme={theme} text={slide.kicker ?? "Slidely"} />
+              <Kicker theme={theme} text={slide.kicker ?? "Decksy"} />
               <div style={{ flex: 1 }} />
               <Ed
                 value={slide.title ?? ""}
-                onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                style={{ ...display, fontSize: titleSize(78), maxWidth: u(1000) }}
+                onChange={editable ? title => onPatch?.({ title }) : undefined}
+                style={{
+                  ...display,
+                  fontSize: titleSize(78),
+                  maxWidth: u(1000),
+                }}
               />
               {slide.subtitle !== undefined && (
                 <Ed
                   value={slide.subtitle}
-                  onChange={editable ? (subtitle) => onPatch?.({ subtitle }) : undefined}
+                  onChange={
+                    editable ? subtitle => onPatch?.({ subtitle }) : undefined
+                  }
                   style={{
                     marginTop: u(28),
                     fontSize: u(24),
@@ -340,8 +383,21 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 justifyContent: "space-between",
               }}
             >
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
-                <div style={{ width: u(90), height: u(5), background: theme.accent, marginTop: u(8) }} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div
+                  style={{
+                    width: u(90),
+                    height: u(5),
+                    background: theme.accent,
+                    marginTop: u(8),
+                  }}
+                />
                 <div
                   style={{
                     ...display,
@@ -356,16 +412,28 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 </div>
               </div>
               <div>
-                <Kicker theme={theme} text={slide.kicker ?? "Rozdział"} style={{ marginBottom: u(22) }} />
+                <Kicker
+                  theme={theme}
+                  text={slide.kicker ?? "Rozdział"}
+                  style={{ marginBottom: u(22) }}
+                />
                 <Ed
                   value={slide.title ?? ""}
-                  onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                  style={{ ...display, fontSize: titleSize(92), maxWidth: u(900) }}
+                  onChange={
+                    editable ? title => onPatch?.({ title }) : undefined
+                  }
+                  style={{
+                    ...display,
+                    fontSize: titleSize(92),
+                    maxWidth: u(900),
+                  }}
                 />
                 {slide.subtitle !== undefined && (
                   <Ed
                     value={slide.subtitle}
-                    onChange={editable ? (subtitle) => onPatch?.({ subtitle }) : undefined}
+                    onChange={
+                      editable ? subtitle => onPatch?.({ subtitle }) : undefined
+                    }
                     style={{
                       marginTop: u(24),
                       fontSize: u(23),
@@ -402,8 +470,14 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
               >
                 <Ed
                   value={slide.title ?? ""}
-                  onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                  style={{ ...display, fontSize: titleSize(54), maxWidth: u(460) }}
+                  onChange={
+                    editable ? title => onPatch?.({ title }) : undefined
+                  }
+                  style={{
+                    ...display,
+                    fontSize: titleSize(54),
+                    maxWidth: u(460),
+                  }}
                 />
                 <div>
                   {(slide.bullets ?? []).map((bullet, index) => (
@@ -431,14 +505,19 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                         value={bullet}
                         onChange={
                           editable
-                            ? (value) => {
+                            ? value => {
                                 const next = [...(slide.bullets ?? [])];
                                 next[index] = value;
                                 onPatch?.({ bullets: next });
                               }
                             : undefined
                         }
-                        style={{ fontSize: u(22), lineHeight: 1.4, color: "var(--s-ink)", flex: 1 }}
+                        style={{
+                          fontSize: u(22),
+                          lineHeight: 1.4,
+                          color: "var(--s-ink)",
+                          flex: 1,
+                        }}
                       />
                     </div>
                   ))}
@@ -478,7 +557,9 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 </div>
                 <Ed
                   value={slide.quote ?? ""}
-                  onChange={editable ? (quote) => onPatch?.({ quote }) : undefined}
+                  onChange={
+                    editable ? quote => onPatch?.({ quote }) : undefined
+                  }
                   style={{
                     ...display,
                     fontSize: u(52),
@@ -487,11 +568,26 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                     position: "relative",
                   }}
                 />
-                <div style={{ display: "flex", alignItems: "center", gap: u(16), marginTop: u(40) }}>
-                  <div style={{ width: u(40), height: u(2), background: theme.accent }} />
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: u(16),
+                    marginTop: u(40),
+                  }}
+                >
+                  <div
+                    style={{
+                      width: u(40),
+                      height: u(2),
+                      background: theme.accent,
+                    }}
+                  />
                   <Ed
                     value={slide.author ?? ""}
-                    onChange={editable ? (author) => onPatch?.({ author }) : undefined}
+                    onChange={
+                      editable ? author => onPatch?.({ author }) : undefined
+                    }
                     style={{
                       fontFamily: '"JetBrains Mono", monospace',
                       fontSize: u(14),
@@ -521,31 +617,52 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 <Kicker theme={theme} text={slide.kicker ?? "Liczby"} />
                 <Ed
                   value={slide.title ?? ""}
-                  onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                  style={{ ...display, fontSize: titleSize(46), marginTop: u(18), maxWidth: u(760) }}
+                  onChange={
+                    editable ? title => onPatch?.({ title }) : undefined
+                  }
+                  style={{
+                    ...display,
+                    fontSize: titleSize(46),
+                    marginTop: u(18),
+                    maxWidth: u(760),
+                  }}
                 />
               </div>
-              <div style={{ display: "flex", gap: u(44), alignItems: "flex-end" }}>
+              <div
+                style={{ display: "flex", gap: u(44), alignItems: "flex-end" }}
+              >
                 {(slide.stats ?? []).map((stat, index) => (
-                  <div key={index} style={{ flex: 1, borderTop: `${u(2)} solid ${theme.accent}`, paddingTop: u(24) }}>
+                  <div
+                    key={index}
+                    style={{
+                      flex: 1,
+                      borderTop: `${u(2)} solid ${theme.accent}`,
+                      paddingTop: u(24),
+                    }}
+                  >
                     <Ed
                       value={stat.value}
                       onChange={
                         editable
-                          ? (value) => {
+                          ? value => {
                               const next = [...(slide.stats ?? [])];
                               next[index] = { ...next[index], value };
                               onPatch?.({ stats: next });
                             }
                           : undefined
                       }
-                      style={{ ...display, fontSize: u(86), color: theme.accent, lineHeight: 0.95 }}
+                      style={{
+                        ...display,
+                        fontSize: u(86),
+                        color: theme.accent,
+                        lineHeight: 0.95,
+                      }}
                     />
                     <Ed
                       value={stat.label}
                       onChange={
                         editable
-                          ? (value) => {
+                          ? value => {
                               const next = [...(slide.stats ?? [])];
                               next[index] = { ...next[index], label: value };
                               onPatch?.({ stats: next });
@@ -580,8 +697,13 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
               <Kicker theme={theme} text={slide.kicker ?? "Porównanie"} />
               <Ed
                 value={slide.title ?? ""}
-                onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                style={{ ...display, fontSize: titleSize(46), marginTop: u(16), maxWidth: u(820) }}
+                onChange={editable ? title => onPatch?.({ title }) : undefined}
+                style={{
+                  ...display,
+                  fontSize: titleSize(46),
+                  marginTop: u(16),
+                  maxWidth: u(820),
+                }}
               />
               <div
                 style={{
@@ -599,7 +721,8 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                     style={{
                       padding: u(28),
                       borderRadius: "var(--s-radius)",
-                      background: columnIndex === 1 ? theme.surface : "transparent",
+                      background:
+                        columnIndex === 1 ? theme.surface : "transparent",
                       border: `${u(1)} solid ${columnIndex === 1 ? theme.accent + "55" : theme.ink + "1a"}`,
                       display: "flex",
                       flexDirection: "column",
@@ -609,9 +732,12 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                       value={column.title}
                       onChange={
                         editable
-                          ? (value) => {
+                          ? value => {
                               const next = [...(slide.columns ?? [])];
-                              next[columnIndex] = { ...next[columnIndex], title: value };
+                              next[columnIndex] = {
+                                ...next[columnIndex],
+                                title: value,
+                              };
                               onPatch?.({ columns: next });
                             }
                           : undefined
@@ -641,7 +767,8 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                             width: u(6),
                             height: u(6),
                             borderRadius: u(3),
-                            background: columnIndex === 1 ? theme.accent : theme.muted,
+                            background:
+                              columnIndex === 1 ? theme.accent : theme.muted,
                             flexShrink: 0,
                             transform: `translateY(${u(-2)})`,
                           }}
@@ -650,11 +777,14 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                           value={item}
                           onChange={
                             editable
-                              ? (value) => {
+                              ? value => {
                                   const next = [...(slide.columns ?? [])];
                                   const items = [...next[columnIndex].items];
                                   items[itemIndex] = value;
-                                  next[columnIndex] = { ...next[columnIndex], items };
+                                  next[columnIndex] = {
+                                    ...next[columnIndex],
+                                    items,
+                                  };
                                   onPatch?.({ columns: next });
                                 }
                               : undefined
@@ -686,11 +816,20 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                 <Kicker theme={theme} text={slide.kicker ?? "Oś czasu"} />
                 <Ed
                   value={slide.title ?? ""}
-                  onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                  style={{ ...display, fontSize: titleSize(46), marginTop: u(16), maxWidth: u(800) }}
+                  onChange={
+                    editable ? title => onPatch?.({ title }) : undefined
+                  }
+                  style={{
+                    ...display,
+                    fontSize: titleSize(46),
+                    marginTop: u(16),
+                    maxWidth: u(800),
+                  }}
                 />
               </div>
-              <div style={{ position: "relative", display: "flex", gap: u(30) }}>
+              <div
+                style={{ position: "relative", display: "flex", gap: u(30) }}
+              >
                 <div
                   style={{
                     position: "absolute",
@@ -702,7 +841,10 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                   }}
                 />
                 {(slide.steps ?? []).map((step, index) => (
-                  <div key={index} style={{ flex: 1, position: "relative", paddingTop: u(34) }}>
+                  <div
+                    key={index}
+                    style={{ flex: 1, position: "relative", paddingTop: u(34) }}
+                  >
                     <div
                       style={{
                         position: "absolute",
@@ -719,7 +861,7 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                       value={step.title}
                       onChange={
                         editable
-                          ? (value) => {
+                          ? value => {
                               const next = [...(slide.steps ?? [])];
                               next[index] = { ...next[index], title: value };
                               onPatch?.({ steps: next });
@@ -739,14 +881,18 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
                       value={step.text}
                       onChange={
                         editable
-                          ? (value) => {
+                          ? value => {
                               const next = [...(slide.steps ?? [])];
                               next[index] = { ...next[index], text: value };
                               onPatch?.({ steps: next });
                             }
                           : undefined
                       }
-                      style={{ fontSize: u(21), lineHeight: 1.35, maxWidth: u(250) }}
+                      style={{
+                        fontSize: u(21),
+                        lineHeight: 1.35,
+                        maxWidth: u(250),
+                      }}
                     />
                   </div>
                 ))}
@@ -756,19 +902,43 @@ export function SlideCanvas({ slide, theme, className, page, onPatch }: SlideCan
           )}
 
           {slide.layout === "image" && (
-            <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "1.02fr 0.98fr" }}>
-              <div style={{ padding, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "grid",
+                gridTemplateColumns: "1.02fr 0.98fr",
+              }}
+            >
+              <div
+                style={{
+                  padding,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                }}
+              >
                 <Kicker theme={theme} text={slide.kicker ?? "Obraz"} />
                 <div>
                   <Ed
                     value={slide.title ?? ""}
-                    onChange={editable ? (title) => onPatch?.({ title }) : undefined}
-                    style={{ ...display, fontSize: titleSize(52), maxWidth: u(500) }}
+                    onChange={
+                      editable ? title => onPatch?.({ title }) : undefined
+                    }
+                    style={{
+                      ...display,
+                      fontSize: titleSize(52),
+                      maxWidth: u(500),
+                    }}
                   />
                   {slide.subtitle !== undefined && (
                     <Ed
                       value={slide.subtitle}
-                      onChange={editable ? (subtitle) => onPatch?.({ subtitle }) : undefined}
+                      onChange={
+                        editable
+                          ? subtitle => onPatch?.({ subtitle })
+                          : undefined
+                      }
                       style={{
                         marginTop: u(20),
                         fontSize: u(19),

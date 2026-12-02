@@ -16,37 +16,45 @@ export function Logo({
       <span
         className={cn(
           "relative grid h-8 w-8 place-items-center rounded-[8px]",
-          dark ? "bg-lime" : "bg-ink",
+          dark ? "bg-lime" : "bg-ink"
         )}
         aria-hidden
       >
-        <span
-          className={cn(
-            "absolute left-[7px] top-[8px] h-[8px] w-[18px] rounded-[2px]",
-            dark ? "bg-ink" : "bg-lime",
-          )}
-        />
-        <span
-          className={cn(
-            "absolute bottom-[8px] left-[7px] h-[3px] w-[10px] rounded-[1px]",
-            dark ? "bg-ink" : "bg-lime",
-          )}
-        />
-        <span
-          className={cn(
-            "absolute bottom-[8px] right-[7px] h-[3px] w-[5px] rounded-[1px]",
-            dark ? "bg-ink/45" : "bg-lime/45",
-          )}
-        />
+        <svg
+          viewBox="0 0 32 32"
+          className="h-[25px] w-[25px]"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="7"
+            y="7"
+            width="17"
+            height="17"
+            rx="3"
+            stroke={dark ? "#0a0b0d" : "#d9f65a"}
+            strokeWidth="2.4"
+          />
+          <path
+            d="M12 12h13a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V12Z"
+            fill={dark ? "#0a0b0d" : "#d9f65a"}
+          />
+          <path
+            d="M17 17h6M17 21h7"
+            stroke={dark ? "#d9f65a" : "#0a0b0d"}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
       </span>
       {showWordmark && (
         <span
           className={cn(
             "font-display text-[21px] font-semibold tracking-[-0.05em]",
-            dark ? "text-paper" : "text-ink",
+            dark ? "text-paper" : "text-ink"
           )}
         >
-          slidely
+          decksy
         </span>
       )}
     </span>

@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, FileDown, Link2, Loader2, Lock, Mail, Presentation } from "lucide-react";
+import {
+  Check,
+  Copy,
+  FileDown,
+  Link2,
+  Loader2,
+  Lock,
+  Mail,
+  Presentation,
+} from "lucide-react";
 import { Button } from "@/components/ui-kit/Button";
 import { Modal } from "@/components/ui-kit/Modal";
 import { type Deck } from "@/data/decks";
@@ -18,11 +27,13 @@ export function ShareDialog({
   deck: Deck;
 }) {
   const [tab, setTab] = useState<Tab>("link");
-  const [permission, setPermission] = useState("view");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const shareUrl = `https://slidely.app/p/${deck.id.replace("deck-", "")}`;
+  const shareUrl = new URL(
+    `/present/${deck.id}`,
+    window.location.origin
+  ).toString();
 
   useEffect(() => {
     if (!open) {
@@ -38,7 +49,9 @@ export function ShareDialog({
       toast.success("Link skopiowany");
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      toast.error("Nie udało się skopiować", { description: "Skopiuj link ręcznie." });
+      toast.error("Nie udało się skopiować", {
+        description: "Skopiuj link ręcznie.",
+      });
     }
   };
 
@@ -53,9 +66,17 @@ export function ShareDialog({
   };
 
   return (
-    <Modal open={open} onClose={onClose} className="sm:max-w-[520px]" labelledBy="share-title">
+    <Modal
+      open={open}
+      onClose={onClose}
+      className="sm:max-w-[520px]"
+      labelledBy="share-title"
+    >
       <p className="mono-label text-white/30">Udostępnianie</p>
-      <h2 id="share-title" className="mt-2 pr-10 font-display text-[24px] tracking-[-0.02em]">
+      <h2
+        id="share-title"
+        className="mt-2 pr-10 font-display text-[24px] tracking-[-0.02em]"
+      >
         Podziel się „{deck.title}”
       </h2>
 
@@ -71,7 +92,9 @@ export function ShareDialog({
             onClick={() => setTab(value)}
             className={cn(
               "flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] transition-colors",
-              tab === value ? "bg-white/10 text-paper" : "text-white/40 hover:text-white/70",
+              tab === value
+                ? "bg-white/10 text-paper"
+                : "text-white/40 hover:text-white/70"
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -95,8 +118,16 @@ export function ShareDialog({
                 className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.03] pl-9 pr-3 font-mono text-[11.5px] text-white/65 outline-none"
               />
             </div>
-            <Button variant="lime" className="h-10 shrink-0 gap-1.5 px-4 text-[12px]" onClick={copy}>
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <Button
+              variant="lime"
+              className="h-10 shrink-0 gap-1.5 px-4 text-[12px]"
+              onClick={copy}
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               {copied ? "Skopiowano" : "Kopiuj"}
             </Button>
           </div>
@@ -109,37 +140,26 @@ export function ShareDialog({
                 </span>
                 <div>
                   <p className="text-[12.5px] text-paper/85">Każdy z linkiem</p>
-                  <p className="text-[11px] text-white/35">Bez logowania, bez konta</p>
+                  <p className="text-[11px] text-white/35">
+                    Bez logowania, bez konta
+                  </p>
                 </div>
               </div>
-              <div className="relative">
-                <select
-                  value={permission}
-                  onChange={(event) => setPermission(event.target.value)}
-                  aria-label="Uprawnienia"
-                  className="h-8 appearance-none rounded-full border border-white/10 bg-white/[0.04] pl-3 pr-7 text-[11.5px] text-white/60 outline-none"
-                >
-                  <option value="view" className="bg-[#12141a]">
-                    Wyświetlanie
-                  </option>
-                  <option value="comment" className="bg-[#12141a]">
-                    Komentowanie
-                  </option>
-                  <option value="edit" className="bg-[#12141a]">
-                    Edycja
-                  </option>
-                </select>
-              </div>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] text-white/45">
+                Tylko demonstracja
+              </span>
             </div>
 
             <div className="mt-3 flex items-center gap-2 border-t border-white/[0.07] pt-3 text-[11px] text-white/35">
               <Lock className="h-3 w-3" />
-              Link wygasa po 30 dniach. Możesz go w każdej chwili unieważnić.
+              Link prowadzi do podglądu tej prezentacji w demonstracyjnej
+              aplikacji.
             </div>
           </div>
 
           <p className="mt-3 text-[11px] leading-relaxed text-white/25">
-            Demonstracja interfejsu — link nie prowadzi do opublikowanej prezentacji.
+            Demonstracja interfejsu — link nie prowadzi do opublikowanej
+            prezentacji.
           </p>
         </div>
       ) : (
@@ -157,7 +177,7 @@ export function ShareDialog({
               description: "Każdy slajd jako niezależna plansza.",
               icon: Presentation,
             },
-          ].map((item) => (
+          ].map(item => (
             <div
               key={item.id}
               className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5"
@@ -188,8 +208,8 @@ export function ShareDialog({
 
           <div className="rounded-xl border border-dashed border-white/10 p-3.5">
             <p className="text-[11.5px] leading-relaxed text-white/35">
-              W wersji demonstracyjnej eksport jest symulowany. W pełnej wersji plik zawiera
-              wszystkie slajdy w wybranym motywie i rozmiarze 16:9.
+              W wersji demonstracyjnej eksport jest symulowany. W pełnej wersji
+              plik zawiera wszystkie slajdy w wybranym motywie i rozmiarze 16:9.
             </p>
           </div>
         </div>

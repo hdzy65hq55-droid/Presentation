@@ -35,23 +35,31 @@ export default function NotFound() {
           Ten slajd nie trafił do prezentacji.
         </h1>
         <p className="mx-auto mt-5 max-w-[380px] text-[13.5px] leading-relaxed text-ink/50">
-          Adres jest nieaktualny albo strona została przeniesiona. Wróć do biblioteki i zacznij od
-          miejsca, które istnieje.
+          Adres jest nieaktualny albo strona została przeniesiona. Wróć do
+          biblioteki i zacznij od miejsca, które istnieje.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <Button variant="ink" className="gap-2" onClick={() => setLocation("/")}>
+          <Button
+            variant="ink"
+            className="gap-2"
+            onClick={() => setLocation("/")}
+          >
             <ArrowLeft className="h-4 w-4" />
             Strona główna
           </Button>
-          <Button variant="outline" className="gap-2" onClick={() => setLocation("/app")}>
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => setLocation("/app")}
+          >
             Biblioteka decków
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
         </div>
 
         <p className="mt-16 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/25">
-          slidely / 404
+          decksy / 404
         </p>
       </div>
     </div>

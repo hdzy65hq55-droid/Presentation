@@ -1,18 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Command,
   FileDown,
   Layers,
   Maximize2,
   MousePointer2,
   Play,
-  Sparkles,
-  Star,
   Type,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -23,8 +20,40 @@ import { getTheme, slideThemes } from "@/data/themes";
 import { cn } from "@/lib/utils";
 
 const heroDeck = demoDecks[0];
+const photoStories = [
+  {
+    image: "/images/decksy-coast.webp",
+    alt: "Wybrzeże Cinque Terre i morze o zachodzie słońca",
+    category: "STRATEGIA · 01",
+    title: "Daj swojej historii szerszy horyzont.",
+    size: "lg:col-span-6",
+    aspect: "aspect-[4/3]",
+  },
+  {
+    image: "/images/decksy-garden.webp",
+    alt: "Elegancki ogród zaprojektowany wokół nowoczesnej architektury",
+    category: "POMYSŁ · 02",
+    title: "Pokaż, dokąd zmierzasz.",
+    size: "lg:col-span-3",
+    aspect: "aspect-[4/5]",
+  },
+  {
+    image: "/images/decksy-mountains.webp",
+    alt: "Górski szlak nad oceanem na wyspie",
+    category: "WIZJA · 03",
+    title: "Zmień slajd w punkt widzenia.",
+    size: "lg:col-span-3",
+    aspect: "aspect-[4/5]",
+  },
+];
 
-function SectionLabel({ index, children }: { index: string; children: React.ReactNode }) {
+function SectionLabel({
+  index,
+  children,
+}: {
+  index: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3">
       <span className="h-2 w-2 bg-lime-deep" />
@@ -40,49 +69,54 @@ function useReveal() {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
     if (!nodes.length) return;
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
+      entries => {
+        entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-in");
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
     );
-    nodes.forEach((node) => observer.observe(node));
+    nodes.forEach(node => observer.observe(node));
     return () => observer.disconnect();
   }, []);
 }
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/[0.09] bg-paper/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-[70px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-        <Link href="/">
+    <header className="sticky top-0 z-40 border-b border-ink/[0.08] bg-paper/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-5 sm:px-8">
+        <Link href="/" aria-label="Decksy — strona główna">
           <Logo tone="light" />
         </Link>
-
-        <nav className="hidden items-center gap-8 text-[13.5px] text-ink/60 md:flex">
+        <nav className="hidden items-center gap-8 text-[13px] text-ink/55 md:flex">
           {[
             ["Możliwości", "#mozliwosci"],
-            ["Jak to działa", "#jak-to-dziala"],
+            ["Galeria", "#galeria"],
             ["Motywy", "#motywy"],
-            ["Dla zespołów", "#zespoly"],
+            ["Jak to działa", "#jak-to-dziala"],
           ].map(([label, href]) => (
-            <a key={label} href={href} className="transition-colors hover:text-ink">
+            <a
+              key={label}
+              href={href}
+              className="transition-colors hover:text-ink"
+            >
               {label}
             </a>
           ))}
         </nav>
-
-        <div className="flex items-center gap-2">
-          <Link href="/app" className="hidden text-[13.5px] text-ink/60 transition-colors hover:text-ink sm:block">
-            Zaloguj się
+        <div className="flex items-center gap-3">
+          <Link
+            href="/app"
+            className="hidden text-[13px] text-ink/55 transition-colors hover:text-ink sm:block"
+          >
+            Twoje projekty
           </Link>
           <Link href="/create">
             <Button variant="ink" size="sm" className="gap-1.5">
-              Zacznij bezpłatnie
+              Zacznij za darmo
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Button>
           </Link>
@@ -92,214 +126,305 @@ function Nav() {
   );
 }
 
-function Hero() {
-  const [themeId, setThemeId] = useState("midnight");
-  const [index, setIndex] = useState(0);
+function HeroVisual() {
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [themeId, setThemeId] = useState("editorial");
+  const scene = photoStories[sceneIndex % photoStories.length];
   const theme = getTheme(themeId);
-  const slides = heroDeck.slides.filter((slide) => ["section", "bullets", "stats"].includes(slide.layout));
-
+  const slides = heroDeck.slides.filter(slide =>
+    ["section", "stats", "bullets"].includes(slide.layout)
+  );
+  const slide = slides[sceneIndex % slides.length];
   useEffect(() => {
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % slides.length), 4200);
+    const timer = window.setInterval(
+      () => setSceneIndex(value => (value + 1) % photoStories.length),
+      5600
+    );
     return () => window.clearInterval(timer);
-  }, [slides.length]);
-
-  const slide = slides[index % slides.length];
+  }, []);
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 grid-lines opacity-[0.55]" />
-      <div className="pointer-events-none absolute -right-40 top-10 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(217,246,90,0.55),transparent_65%)] blur-2xl" />
-
-      <div className="relative mx-auto grid max-w-[1240px] gap-14 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:pb-24 lg:pt-20">
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-white/50 px-3 py-1.5">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-deep opacity-70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-deep" />
+    <div className="relative mx-auto w-full max-w-[600px] pb-7 pt-5">
+      <div className="pointer-events-none absolute -inset-x-8 inset-y-6 rounded-[48px] border border-ink/[0.07]" />
+      <div className="pointer-events-none absolute -inset-x-14 inset-y-0 rounded-[56px] border border-ink/[0.045]" />
+      <div className="relative z-0 mx-auto w-[88%] overflow-hidden rounded-[26px] border border-white/70 bg-[#d7d1c5] shadow-[0_32px_85px_-35px_rgba(10,11,13,0.48)] sm:w-[86%]">
+        <div className="relative aspect-[1.12/1]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={scene.image}
+              className="absolute inset-0"
+              initial={{ opacity: 0, scale: 1.045 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.015 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <img
+                src={scene.image}
+                alt={scene.alt}
+                className="h-full w-full object-cover"
+                fetchPriority="high"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10" />
+              <div className="absolute inset-x-6 bottom-8 text-white sm:inset-x-8 sm:bottom-10">
+                <p className="mono-label text-[9px] text-white/75 sm:text-[10px]">
+                  {scene.category}
+                </p>
+                <p className="mt-2 max-w-[365px] font-serif text-[35px] leading-[0.96] tracking-[-0.025em] sm:text-[46px]">
+                  {scene.title}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+          <div className="absolute inset-x-5 top-5 flex items-start justify-between sm:inset-x-7 sm:top-7">
+            <span className="rounded-full border border-white/35 bg-black/10 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-sm">
+              decksy / studio · 2026
             </span>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink/60">
-              <span className="hidden sm:inline">Slidely 2.0 — struktura, treść, typografia</span>
-              <span className="sm:hidden">Slidely 2.0</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/35 bg-black/10 text-white backdrop-blur-sm">
+              <ArrowUpRight className="h-4 w-4" />
             </span>
           </div>
-
-          <h1 className="display mt-7 max-w-[660px] text-[32px] leading-[0.98] sm:text-[54px] sm:leading-[0.95] lg:text-[64px]">
-            Z jednego zdania do prezentacji, która{" "}
-            <span className="relative inline-block whitespace-nowrap">
-              <span className="absolute inset-x-[-5px] bottom-[7px] top-[44%] -rotate-[0.8deg] bg-lime" />
-              <span className="relative">broni się sama.</span>
+          <div className="absolute bottom-4 right-5 flex items-center gap-1.5 sm:bottom-5 sm:right-7">
+            {photoStories.map((item, index) => (
+              <button
+                key={item.image}
+                type="button"
+                aria-label={`Pokaż przykład ${index + 1}: ${item.title}`}
+                aria-pressed={index === sceneIndex}
+                onClick={() => setSceneIndex(index)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-500",
+                  sceneIndex === index
+                    ? "w-7 bg-white"
+                    : "w-1.5 bg-white/60 hover:bg-white"
+                )}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 14, rotate: -3 }}
+        animate={{ opacity: 1, y: 0, rotate: -3 }}
+        transition={{ delay: 0.25, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute bottom-[5px] left-0 z-10 w-[51%] overflow-hidden rounded-xl border border-white/50 bg-white shadow-[0_24px_65px_-24px_rgba(10,11,13,0.55)] sm:bottom-[15px] sm:left-2 sm:w-[47%]"
+      >
+        <div className="flex items-center justify-between px-3 py-2 sm:px-4 sm:py-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#8ea84f]" />
+            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink/50 sm:text-[9px]">
+              Podgląd slajdu
             </span>
+          </div>
+          <span className="font-mono text-[8px] text-ink/40">
+            0{(sceneIndex % slides.length) + 1} / 0{slides.length}
+          </span>
+        </div>
+        <div className="overflow-hidden border-t border-ink/[0.08]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${slide.id}-${themeId}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.4 }}
+            >
+              <SlideCanvas
+                slide={slide}
+                theme={theme}
+                page={{
+                  index: sceneIndex % slides.length,
+                  total: slides.length,
+                }}
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+      <motion.div
+        animate={{ y: [0, -7, 0], rotate: [2, 3.2, 2] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute right-0 top-0 z-10 hidden w-[29%] overflow-hidden rounded-[16px] border-[5px] border-paper shadow-[0_18px_40px_-20px_rgba(10,11,13,0.5)] sm:block"
+      >
+        <img
+          src="/images/decksy-stilllife.webp"
+          alt="Redakcyjna fotografia martwej natury w ciepłym świetle"
+          className="aspect-[4/5] w-full object-cover"
+          loading="lazy"
+        />
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-2 pt-5 font-mono text-[8px] uppercase tracking-[0.13em] text-white/85">
+          Selekcja zdjęć
+        </span>
+      </motion.div>
+      <div className="absolute -right-1 bottom-0 z-20 hidden items-center gap-2 rounded-full border border-ink/10 bg-paper/95 px-3 py-2 shadow-lg backdrop-blur sm:flex">
+        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/40">
+          Motyw
+        </span>
+        <span
+          className="h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: theme.accent }}
+        />
+        <span className="pr-0.5 text-[11px] font-medium">{theme.name}</span>
+        <span className="ml-1 flex gap-1 border-l border-ink/10 pl-2">
+          {slideThemes.slice(0, 4).map(item => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={`Motyw ${item.name}`}
+              aria-pressed={item.id === themeId}
+              onClick={() => setThemeId(item.id)}
+              className={cn(
+                "h-3 w-3 rounded-full transition-transform hover:scale-125",
+                item.id === themeId && "ring-1 ring-ink ring-offset-1"
+              )}
+              style={{ backgroundColor: item.accent }}
+            />
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative isolate overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 grid-lines opacity-40" />
+      <div className="pointer-events-none absolute -right-56 top-10 -z-10 h-[660px] w-[660px] rounded-full bg-[radial-gradient(circle,rgba(217,246,90,0.44),transparent_65%)] blur-3xl" />
+      <div className="relative mx-auto grid max-w-[1320px] gap-9 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12 lg:pb-28 lg:pt-20">
+        <div className="relative z-20 min-w-0">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white/65 px-3 py-1.5 shadow-sm shadow-ink/[0.025]">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-deep opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-deep" />
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/55 sm:text-[10px]">
+              Mniej formatowania. Więcej pomysłu.
+            </span>
+          </div>
+          <h1 className="display mt-7 max-w-[620px] text-[42px] leading-[0.96] sm:text-[58px] lg:text-[68px]">
+            Dobre pomysły zasługują na{" "}
+            <em className="font-serif font-normal text-ink/70">piękne</em>{" "}
+            slajdy.
           </h1>
-
-          <p className="mt-7 max-w-[500px] text-[16.5px] leading-[1.65] text-ink/65">
-            Opisz temat, wybierz odbiorcę i ton. Slidely zbuduje strukturę, napisze treść i dobierze
-            typografię — Ty zajmiesz się tym, co naprawdę ważne: decyzją.
+          <p className="mt-6 max-w-[510px] text-[15.5px] leading-[1.75] text-ink/60 sm:text-[16.5px]">
+            Napisz, o czym chcesz opowiedzieć. Decksy pomoże ułożyć historię,
+            dobierze styl i przygotuje prezentację, którą z przyjemnością
+            pokażesz.
           </p>
-
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/create">
-              <Button variant="ink" size="lg" className="gap-2">
-                Stwórz prezentację
+              <Button
+                variant="ink"
+                size="lg"
+                className="gap-2 shadow-[0_12px_26px_-16px_rgba(10,11,13,0.75)]"
+              >
+                Stwórz swoją prezentację
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <Link href={`/editor/${heroDeck.id}`}>
-              <Button variant="outline" size="lg" className="gap-2">
+              <Button variant="outline" size="lg" className="gap-2 bg-white/45">
                 <Play className="h-3.5 w-3.5" />
-                Zobacz edytor
+                Zobacz, jak działa
               </Button>
             </Link>
           </div>
-
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <div className="flex -space-x-2">
-              {["MK", "JW", "AS", "PN"].map((initials, i) => (
-                <span
-                  key={initials}
-                  className="grid h-8 w-8 place-items-center rounded-full border-2 border-paper text-[10px] font-semibold text-ink"
-                  style={{
-                    background: ["#d9f65a", "#e3dccb", "#c9d6f5", "#f3c6b8"][i],
-                  }}
-                >
-                  {initials}
-                </span>
-              ))}
-            </div>
-            <div>
-              <div className="flex items-center gap-1 text-ink">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3 w-3 fill-ink" />
-                ))}
-                <span className="ml-1 font-mono text-[11px] text-ink/50">4,9 / 5</span>
-              </div>
-              <p className="mt-0.5 text-[12px] text-ink/50">12 400 prezentacji w tym tygodniu</p>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-ink/50">
+            <span className="flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-[#829b3e]" /> Bez karty i
+              rejestracji
+            </span>
+            <span className="h-1 w-1 rounded-full bg-ink/20" />
+            <span>Działa od razu w przeglądarce</span>
           </div>
-
-          <div className="mt-10 grid max-w-[470px] grid-cols-3 border-t border-ink/12 pt-5">
+          <div className="mt-11 grid max-w-[440px] grid-cols-3 border-t border-ink/10 pt-5">
             {[
-              ["18 s", "pierwszy szkic"],
               ["8", "układów slajdów"],
-              ["6", "motywów"],
-            ].map(([value, label]) => (
-              <div key={label}>
-                <p className="font-display text-[26px] tracking-[-0.04em]">{value}</p>
-                <p className="mt-0.5 text-[11.5px] text-ink/45">{label}</p>
+              ["6", "gotowych motywów"],
+              ["1", "miejsce na pomysł"],
+            ].map(([value, label], index) => (
+              <div
+                key={label}
+                className={
+                  index > 0 ? "border-l border-ink/10 pl-4 sm:pl-6" : ""
+                }
+              >
+                <p className="font-display text-[25px] tracking-[-0.05em] sm:text-[28px]">
+                  {value}
+                </p>
+                <p className="mt-0.5 text-[10px] text-ink/45 sm:text-[11px]">
+                  {label}
+                </p>
               </div>
             ))}
           </div>
         </div>
-
-        <div className="relative min-w-0">
-          <div className="relative mx-auto max-w-[560px]">
-            <div className="absolute -inset-6 -z-10 rounded-[32px] border border-ink/[0.08]" />
-            <div className="absolute -inset-12 -z-10 rounded-[40px] border border-ink/[0.05]" />
-
-            <div className="relative aspect-[16/9]">
-              <div
-                className="absolute inset-0 rounded-xl border border-ink/10 bg-[#e6dfd0] shadow-[0_18px_40px_-24px_rgba(10,11,13,0.4)]"
-                style={{ transform: "rotate(-4deg) translateY(14px)" }}
-              />
-              <div
-                className="absolute inset-0 rounded-xl border border-ink/10 bg-[#f1ebde] shadow-[0_22px_50px_-28px_rgba(10,11,13,0.4)]"
-                style={{ transform: "rotate(2deg) translateY(6px)" }}
-              />
-
-              <div className="relative overflow-hidden rounded-xl border border-ink/15 shadow-[0_30px_70px_-30px_rgba(10,11,13,0.55)]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${slide.id}-${themeId}`}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <SlideCanvas
-                      slide={slide}
-                      theme={theme}
-                      page={{ index: index % slides.length, total: slides.length }}
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                className="absolute -left-6 top-[18%] hidden items-center gap-2 rounded-lg border border-ink/12 bg-paper/95 px-3 py-2 shadow-lg backdrop-blur sm:flex"
-              >
-                <span className="grid h-5 w-5 place-items-center rounded bg-lime">
-                  <Sparkles className="h-3 w-3 text-ink" />
-                </span>
-                <div className="leading-tight">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/40">AI</p>
-                  <p className="text-[11.5px] font-medium">Struktura gotowa</p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="absolute -right-3 bottom-[9%] z-20 hidden items-center gap-2 rounded-lg border border-ink/25 bg-lime px-3 py-2 text-ink shadow-[0_18px_40px_-18px_rgba(10,11,13,0.55)] sm:flex"
-              >
-                <Layers className="h-3.5 w-3.5 text-ink/70" />
-                <div className="leading-tight">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45">Motyw</p>
-                  <p className="text-[11.5px] font-medium">{theme.name}</p>
-                </div>
-              </motion.div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-between rounded-xl border border-ink/12 bg-white/55 px-3.5 py-2.5 backdrop-blur">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/40">
-                  Motyw
-                </span>
-                <span className="text-[12px] font-medium">{theme.name}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {slideThemes.map((item) => (
-                  <button
-                    key={item.id}
-                    aria-label={item.name}
-                    onClick={() => setThemeId(item.id)}
-                    className={cn(
-                      "h-5 w-5 rounded-full border transition-transform",
-                      item.id === themeId
-                        ? "scale-110 border-ink/70"
-                        : "border-ink/15 hover:scale-110",
-                    )}
-                    style={{ background: item.accent }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="relative z-10 lg:pl-1">
+          <HeroVisual />
         </div>
       </div>
     </section>
   );
 }
 
-function LogoStrip() {
-  const brands = ["Nordvia", "LUMEN", "Atlas Bank", "helio", "KASKADA", "Terminal"];
+function PhotoGallery() {
   return (
-    <section className="border-y border-ink/10 bg-paper-2/40">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-6 px-5 py-7 sm:px-8">
-        <p className="mono-label text-ink/35">Zaufali nam</p>
-        <div className="flex flex-1 flex-wrap items-center justify-between gap-x-10 gap-y-4 sm:justify-end sm:gap-12">
-          {brands.map((brand, i) => (
-            <span
-              key={brand}
+    <section id="galeria" className="border-y border-ink/[0.08] bg-[#f0ecdf]">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
+        <div className="reveal flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <SectionLabel index="01">Zobacz możliwości</SectionLabel>
+            <h2 className="display mt-5 max-w-[680px] text-[37px] leading-[1.02] sm:text-[49px]">
+              Twoja prezentacja.{" "}
+              <span className="font-serif font-normal italic">
+                Twój punkt widzenia.
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-[340px] text-[13.5px] leading-[1.7] text-ink/55">
+            Dobre kadry, dużo oddechu i jeden pomysł na slajd. Tak zaczyna się
+            historia, którą chce się śledzić.
+          </p>
+        </div>
+        <div className="mt-10 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6">
+          {photoStories.map((story, index) => (
+            <article
+              key={story.image}
               className={cn(
-                "font-display text-[17px] tracking-[-0.02em] text-ink/40 transition-colors hover:text-ink/70",
-                i % 2 === 0 ? "font-semibold" : "font-normal italic",
+                "reveal group min-w-0",
+                story.size,
+                index === 0 ? "lg:mt-10" : index === 1 ? "lg:mt-0" : "lg:mt-16"
               )}
             >
-              {brand}
-            </span>
+              <div
+                className={cn(
+                  "relative overflow-hidden rounded-[20px] bg-[#d8d2c7]",
+                  story.aspect
+                )}
+              >
+                <img
+                  src={story.image}
+                  alt={story.alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/5 transition-opacity duration-500 group-hover:from-black/60" />
+                <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-black/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.15em] text-white/85 backdrop-blur-sm">
+                  {story.category}
+                </span>
+                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white sm:inset-x-6 sm:bottom-6">
+                  <p className="max-w-[300px] font-serif text-[24px] leading-[1.06] sm:text-[27px]">
+                    {story.title}
+                  </p>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/40 transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-45 group-hover:bg-white group-hover:text-ink">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </div>
+              <p className="mt-3 text-[10px] text-ink/40">
+                Fotografia Unsplash · przykładowy motyw prezentacji
+              </p>
+            </article>
           ))}
         </div>
       </div>
@@ -309,105 +434,111 @@ function LogoStrip() {
 
 function Capabilities() {
   return (
-    <section id="mozliwosci" className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+    <section
+      id="mozliwosci"
+      className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24"
+    >
       <div className="reveal max-w-[720px]">
-        <SectionLabel index="01">Możliwości</SectionLabel>
+        <SectionLabel index="02">Mniej pustej strony</SectionLabel>
         <h2 className="display mt-5 text-[38px] leading-[1.02] sm:text-[50px]">
-          Wszystko, co robisz ręcznie, dzieje się tutaj.
+          Dopracowana historia — od pierwszego zdania.
         </h2>
-        <p className="mt-5 max-w-[560px] text-[15.5px] leading-[1.7] text-ink/60">
-          Slidely nie dokleja tekstu do pustego szablonu. Najpierw porządkuje myśl, potem dobiera
-          formę — slajd po slajdzie, w jednym rytmie.
+        <p className="mt-5 max-w-[560px] text-[15px] leading-[1.75] text-ink/60">
+          Zacznij od pomysłu, nie od formatowania. Decksy pomaga rozwinąć wątek,
+          a później zostawia Ci pełną swobodę dopracowania każdego slajdu.
         </p>
       </div>
-
-      <div className="mt-12 grid gap-4 md:grid-cols-6">
-        <div className="reveal group relative overflow-hidden rounded-2xl border border-ink/10 bg-[#fffdf6] p-6 md:col-span-4">
-          <div className="flex items-start justify-between">
+      <div className="mt-11 grid gap-4 md:grid-cols-6">
+        <div className="reveal group relative overflow-hidden rounded-[20px] border border-ink/10 bg-[#fffdf7] p-6 md:col-span-4 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="mono-label text-ink/40">Struktura</p>
-              <h3 className="mt-2 font-display text-[24px] tracking-[-0.03em]">
-                Narracja zamiast stosu slajdów
+              <p className="mono-label text-ink/40">01 / Narracja</p>
+              <h3 className="mt-2 font-display text-[23px] tracking-[-0.03em] sm:text-[25px]">
+                Historia zamiast stosu slajdów
               </h3>
             </div>
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-paper">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 bg-paper">
               <Layers className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 max-w-[440px] text-[13.5px] leading-[1.6] text-ink/55">
-            Każdy deck dostaje łuk: napięcie, dowód, wybór, decyzja. Widzisz go jako spis treści,
-            zanim zobaczysz pierwszy slajd.
+          <p className="mt-3 max-w-[440px] text-[13.5px] leading-[1.65] text-ink/55">
+            Ułóż logiczną kolejność, zobacz szkic opowieści i zdecyduj, co warto
+            podkreślić, zanim zaczniesz dopieszczać detale.
           </p>
-
           <div className="mt-6 rounded-xl border border-ink/10 bg-white/70 p-3">
             {[
               ["01", "Wprowadzenie i temat", true],
-              ["02", "Teza prezentacji", false],
-              ["03", "Kontekst w trzech punktach", false],
-              ["04", "Temat w liczbach", false],
+              ["02", "Główna myśl", false],
+              ["03", "Kontekst i argumenty", false],
+              ["04", "Wniosek i następny krok", false],
             ].map(([num, label, active]) => (
               <div
                 key={num as string}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-2.5 py-2",
-                  active ? "bg-ink text-paper" : "text-ink/65",
+                  active ? "bg-ink text-paper" : "text-ink/65"
                 )}
               >
-                <span className={cn("font-mono text-[10px]", active ? "text-lime" : "text-ink/35")}>
+                <span
+                  className={cn(
+                    "font-mono text-[10px]",
+                    active ? "text-lime" : "text-ink/35"
+                  )}
+                >
                   {num}
                 </span>
-                <span className="text-[12.5px]">{label}</span>
+                <span className="text-[12px]">{label}</span>
                 {active && <Check className="ml-auto h-3.5 w-3.5 text-lime" />}
               </div>
             ))}
           </div>
         </div>
-
-        <div className="reveal rounded-2xl border border-ink/10 bg-ink p-6 text-paper md:col-span-2">
-          <p className="mono-label text-paper/40">Typografia</p>
-          <h3 className="mt-2 font-display text-[24px] leading-tight tracking-[-0.03em]">
-            Krój dobrany do treści
+        <div className="reveal overflow-hidden rounded-[20px] border border-ink/10 bg-ink p-6 text-paper md:col-span-2 sm:p-7">
+          <p className="mono-label text-paper/40">02 / Charakter</p>
+          <h3 className="mt-2 font-display text-[23px] leading-tight tracking-[-0.03em]">
+            Typografia robi nastrój
           </h3>
           <div className="mt-7 flex items-baseline gap-3">
-            <span className="font-serif text-[76px] leading-none text-lime">Aa</span>
-            <div className="space-y-1 pb-2 text-[11px] text-paper/50">
+            <span className="font-serif text-[72px] leading-none text-lime">
+              Aa
+            </span>
+            <div className="space-y-1 pb-2 text-[10.5px] text-paper/50">
               <p>Instrument Serif</p>
               <p>Bricolage Grotesque</p>
               <p>JetBrains Mono</p>
             </div>
           </div>
           <div className="mt-6 flex gap-1.5">
-            {slideThemes.map((theme) => (
+            {slideThemes.map(theme => (
               <span
                 key={theme.id}
-                className="h-6 flex-1 rounded-sm"
+                className="h-5 flex-1 rounded-sm"
                 style={{ background: theme.accent }}
               />
             ))}
           </div>
-          <p className="mt-4 text-[12.5px] leading-relaxed text-paper/50">
-            Zmiana motywu przelicza hierarchię, nie tylko kolory.
+          <p className="mt-4 text-[12px] leading-relaxed text-paper/50">
+            Zmień motyw. Zachowaj rytm. Nadaj slajdom własny ton.
           </p>
         </div>
-
-        <div className="reveal rounded-2xl border border-ink/10 bg-[#fffdf6] p-6 md:col-span-2">
-          <div className="flex items-start justify-between">
+        <div className="reveal rounded-[20px] border border-ink/10 bg-[#fffdf7] p-6 md:col-span-2 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="mono-label text-ink/40">Edycja</p>
+              <p className="mono-label text-ink/40">03 / Edycja</p>
               <h3 className="mt-2 font-display text-[22px] leading-tight tracking-[-0.03em]">
-                Tekst zmieniasz tam, gdzie go widzisz
+                Poprawiasz tam, gdzie widzisz
               </h3>
             </div>
-            <MousePointer2 className="h-4 w-4 text-ink/40" />
+            <MousePointer2 className="h-4 w-4 shrink-0 text-ink/40" />
           </div>
           <div className="mt-6 rounded-lg border border-dashed border-ink/25 bg-white/60 p-3.5">
             <p className="text-[13px] leading-snug">
-              Najlepsze slajdy mają{" "}
-              <span className="bg-lime px-1">jedną myśl</span> i dużo powietrza.
+              Dobry slajd ma <span className="bg-lime px-1">jedną myśl</span> i
+              miejsce, by wybrzmiała.
             </p>
             <div className="mt-2 flex items-center gap-2">
-              <span className="h-3 w-[1.5px] animate-pulse bg-ink" />
-              <div className="flex gap-1 rounded border border-ink/10 bg-white px-1.5 py-1 text-[9px] text-ink/50">
+              <span className="h-3 w-px animate-pulse bg-ink" />
+              <div className="flex gap-2 rounded border border-ink/10 bg-white px-2 py-1 text-[9px] text-ink/50">
                 <span className="font-semibold">B</span>
                 <span className="italic">I</span>
                 <span>H1</span>
@@ -415,16 +546,15 @@ function Capabilities() {
             </div>
           </div>
         </div>
-
-        <div className="reveal relative overflow-hidden rounded-2xl border border-ink/10 bg-[#fffdf6] p-6 md:col-span-4">
-          <div className="flex items-start justify-between">
+        <div className="reveal relative overflow-hidden rounded-[20px] border border-ink/10 bg-[#fffdf7] p-6 md:col-span-4 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="mono-label text-ink/40">Prezentacja i eksport</p>
+              <p className="mono-label text-ink/40">04 / Na scenę</p>
               <h3 className="mt-2 font-display text-[22px] tracking-[-0.03em]">
-                Pełny ekran, klawiatura, PDF
+                Cały ekran należy do Twojej historii
               </h3>
             </div>
-            <Maximize2 className="h-4 w-4 text-ink/40" />
+            <Maximize2 className="h-4 w-4 shrink-0 text-ink/40" />
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
             <div className="rounded-lg bg-ink p-4 text-paper">
@@ -435,12 +565,12 @@ function Capabilities() {
               <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10">
                 <div className="h-full w-[44%] rounded-full bg-lime" />
               </div>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex items-center justify-between gap-3">
                 <p className="max-w-[220px] text-[12px] leading-snug text-paper/70">
-                  Każdy slajd ma jedno zadanie. Reszta to tło.
+                  Jeden slajd, jedna myśl. Reszta to tło.
                 </p>
                 <div className="flex gap-1">
-                  {["←", "→"].map((key) => (
+                  {["←", "→"].map(key => (
                     <span
                       key={key}
                       className="grid h-6 w-6 place-items-center rounded border border-white/15 font-mono text-[10px] text-paper/60"
@@ -451,15 +581,15 @@ function Capabilities() {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-row gap-2 sm:flex-col">
               {[
                 { icon: FileDown, label: "PDF" },
                 { icon: Type, label: "PPTX" },
-                { icon: Command, label: "Link" },
-              ].map((item) => (
+                { icon: Maximize2, label: "Pełny ekran" },
+              ].map(item => (
                 <span
                   key={item.label}
-                  className="flex items-center gap-2 rounded-lg border border-ink/10 bg-white/70 px-3 py-2 text-[11.5px] text-ink/60"
+                  className="flex items-center gap-2 rounded-lg border border-ink/10 bg-white/70 px-3 py-2 text-[11px] text-ink/60"
                 >
                   <item.icon className="h-3.5 w-3.5" />
                   {item.label}
@@ -477,49 +607,55 @@ function Steps() {
   const steps = [
     {
       n: "01",
-      title: "Opisz temat",
-      text: "Jedno zdanie wystarczy. Slidely dopyta o odbiorcę, ton i liczbę slajdów.",
+      title: "Opowiedz o pomyśle",
+      text: "Napisz, o czym jest prezentacja. Dobierz odbiorcę i ton.",
     },
     {
       n: "02",
-      title: "Wybierz kierunek",
-      text: "Dostajesz gotową strukturę i trzy warianty motywu. Zmieniasz wszystko jednym kliknięciem.",
+      title: "Wybierz swój styl",
+      text: "Zobacz propozycję narracji. Wybierz motyw i układ, który pasuje.",
     },
     {
       n: "03",
       title: "Dopracuj i pokaż",
-      text: "Edytujesz tekst w miejscu, poprawiasz rytm slajdów i wychodzisz na scenę.",
+      text: "Edytuj tekst, ułóż slajdy i przejdź do trybu prezentacji.",
     },
   ];
-
   return (
-    <section id="jak-to-dziala" className="border-y border-ink/10 bg-paper-2/40">
-      <div className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+    <section
+      id="jak-to-dziala"
+      className="border-y border-ink/[0.08] bg-[#f0ecdf]"
+    >
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
         <div className="reveal flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel index="02">Jak to działa</SectionLabel>
+            <SectionLabel index="03">Jak to działa</SectionLabel>
             <h2 className="display mt-5 text-[38px] leading-[1.02] sm:text-[50px]">
-              Trzy kroki. Zero pustej strony.
+              Trzy kroki. Żadnej pustej strony.
             </h2>
           </div>
           <Link href="/create">
-            <Button variant="outline" className="gap-2">
-              Wypróbuj kreator
+            <Button variant="outline" className="gap-2 bg-white/40">
+              Otwórz kreator
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Button>
           </Link>
         </div>
-
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 md:grid-cols-3">
-          {steps.map((step) => (
-            <div key={step.n} className="reveal group bg-paper p-7 transition-colors hover:bg-[#fffdf6]">
+        <div className="mt-11 grid gap-px overflow-hidden rounded-[20px] border border-ink/10 bg-ink/10 md:grid-cols-3">
+          {steps.map(step => (
+            <div
+              key={step.n}
+              className="reveal group bg-paper p-7 transition-colors duration-300 hover:bg-[#fffdf7] sm:p-8"
+            >
               <div className="flex items-center justify-between">
-                <span className="font-display text-[54px] leading-none tracking-[-0.05em] text-ink/25 transition-colors group-hover:text-ink/40">
+                <span className="font-display text-[54px] leading-none tracking-[-0.05em] text-ink/20 transition-colors group-hover:text-ink/40">
                   {step.n}
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-ink/25 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                <ArrowUpRight className="h-4 w-4 text-ink/25 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
               </div>
-              <h3 className="mt-8 font-display text-[24px] tracking-[-0.03em]">{step.title}</h3>
+              <h3 className="mt-8 font-display text-[23px] tracking-[-0.03em]">
+                {step.title}
+              </h3>
               <p className="mt-2.5 max-w-[280px] text-[13.5px] leading-[1.65] text-ink/55">
                 {step.text}
               </p>
@@ -532,48 +668,53 @@ function Steps() {
 }
 
 function ThemeShowcase() {
-  const [themeId, setThemeId] = useState("bauhaus");
+  const [themeId, setThemeId] = useState("editorial");
   const [slideIndex, setSlideIndex] = useState(1);
   const theme = getTheme(themeId);
   const slides = useMemo(
-    () => heroDeck.slides.filter((slide) => slide.layout !== "quote"),
-    [],
+    () => heroDeck.slides.filter(slide => slide.layout !== "quote"),
+    []
   );
   const slide = slides[slideIndex % slides.length];
-
   return (
-    <section id="motywy" className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+    <section
+      id="motywy"
+      className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24"
+    >
       <div className="reveal max-w-[720px]">
-        <SectionLabel index="03">Motywy</SectionLabel>
+        <SectionLabel index="04">Wybierz swój nastrój</SectionLabel>
         <h2 className="display mt-5 text-[38px] leading-[1.02] sm:text-[50px]">
-          Jeden deck, sześć osobowości.
+          Jedna historia. Sześć osobowości.
         </h2>
-        <p className="mt-5 max-w-[560px] text-[15.5px] leading-[1.7] text-ink/60">
-          Motyw to nie paleta. To decyzja o tym, jak brzmi Twoja prezentacja — od serifowego
-          spokoju po nocny fiolet.
+        <p className="mt-5 max-w-[560px] text-[15px] leading-[1.75] text-ink/60">
+          Motyw to coś więcej niż paleta. To sposób, w jaki prezentacja brzmi —
+          od spokojnej elegancji po odważny kontrast.
         </p>
       </div>
-
-      <div className="reveal mt-10 overflow-hidden rounded-[26px] bg-ink p-4 sm:p-6 lg:p-8">
+      <div className="reveal mt-10 overflow-hidden rounded-[26px] bg-ink p-4 shadow-[0_34px_90px_-55px_rgba(10,11,13,0.6)] sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          {slideThemes.map((item) => (
+          {slideThemes.map(item => (
             <button
               key={item.id}
+              type="button"
+              aria-pressed={item.id === themeId}
               onClick={() => setThemeId(item.id)}
               className={cn(
-                "flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] transition-all",
+                "flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11.5px] transition-all",
                 item.id === themeId
                   ? "border-lime/60 bg-lime/10 text-lime"
-                  : "border-white/10 text-paper/50 hover:border-white/25 hover:text-paper/80",
+                  : "border-white/10 text-paper/50 hover:border-white/25 hover:text-paper/80"
               )}
             >
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: item.accent }} />
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: item.accent }}
+              />
               {item.name}
             </button>
           ))}
         </div>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_290px]">
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_300px] lg:gap-6">
           <div className="overflow-hidden rounded-xl border border-white/10 shadow-2xl">
             <AnimatePresence mode="wait">
               <motion.div
@@ -581,36 +722,39 @@ function ThemeShowcase() {
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               >
-                <SlideCanvas slide={slide} theme={theme} page={{ index: slideIndex, total: slides.length }} />
+                <SlideCanvas
+                  slide={slide}
+                  theme={theme}
+                  page={{ index: slideIndex, total: slides.length }}
+                />
               </motion.div>
             </AnimatePresence>
           </div>
-
-          <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] p-5">
+          <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-white/[0.035] p-5 sm:p-6">
             <div>
               <p className="mono-label text-paper/35">Wybrany motyw</p>
               <h3 className="mt-2 font-display text-[26px] tracking-[-0.03em] text-paper">
                 {theme.name}
               </h3>
-              <p className="mt-1 text-[12.5px] text-paper/45">{theme.tagline}</p>
-
+              <p className="mt-1 text-[12px] text-paper/45">{theme.tagline}</p>
               <div className="mt-5 grid grid-cols-4 gap-1.5">
-                {[theme.bg, theme.ink, theme.accent, theme.surface].map((color) => (
-                  <div key={color} className="group relative">
-                    <div
-                      className="h-10 rounded border border-white/10"
-                      style={{ background: color }}
-                    />
-                    <span className="mt-1 block font-mono text-[8.5px] uppercase text-paper/35">
-                      {color.replace("#", "")}
-                    </span>
-                  </div>
-                ))}
+                {[theme.bg, theme.ink, theme.accent, theme.surface].map(
+                  color => (
+                    <div key={color}>
+                      <div
+                        className="h-10 rounded border border-white/10"
+                        style={{ background: color }}
+                      />
+                      <span className="mt-1 block font-mono text-[8px] uppercase text-paper/35">
+                        {color.replace("#", "")}
+                      </span>
+                    </div>
+                  )
+                )}
               </div>
-
-              <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[12px]">
+              <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[11.5px]">
                 <div className="flex justify-between gap-3">
                   <dt className="text-paper/35">Nagłówki</dt>
                   <dd className="text-right text-paper/75">
@@ -633,17 +777,23 @@ function ThemeShowcase() {
                 </div>
               </dl>
             </div>
-
             <div className="mt-6 flex gap-2">
               <button
-                onClick={() => setSlideIndex((value) => (value + 1) % slides.length)}
-                className="flex-1 rounded-full border border-white/15 py-2 text-[12px] text-paper/70 transition-colors hover:border-white/35 hover:text-paper"
+                type="button"
+                onClick={() =>
+                  setSlideIndex(value => (value + 1) % slides.length)
+                }
+                className="flex-1 rounded-full border border-white/15 py-2 text-[11.5px] text-paper/70 transition-colors hover:border-white/35 hover:text-paper"
               >
                 Następny slajd
               </button>
               <Link href="/create">
-                <Button variant="lime" size="sm" className="h-9 px-4 text-[12px]">
-                  Użyj
+                <Button
+                  variant="lime"
+                  size="sm"
+                  className="h-9 px-4 text-[11.5px]"
+                >
+                  Użyj motywu
                 </Button>
               </Link>
             </div>
@@ -654,36 +804,36 @@ function ThemeShowcase() {
   );
 }
 
-function Quote() {
+function Manifesto() {
   return (
-    <section id="zespoly" className="border-y border-ink/10">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-        <blockquote className="reveal">
-          <p className="font-serif text-[32px] leading-[1.24] tracking-[-0.01em] sm:text-[42px]">
-            „Zamiast trzech dni na slajdy mamy dwie godziny na rozmowę o tym, co naprawdę chcemy
-            powiedzieć. To jedyna zmiana, którą naprawdę czuć w poniedziałek.”
+    <section id="zespoly" className="border-y border-ink/[0.08] bg-[#f0ecdf]">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="reveal">
+          <SectionLabel index="05">Zasada dobrego slajdu</SectionLabel>
+          <blockquote className="mt-6 max-w-[730px] font-serif text-[34px] leading-[1.15] tracking-[-0.02em] sm:text-[46px]">
+            „Mniej slajdów do przeklikania. Więcej pomysłu, który zostaje po
+            spotkaniu.”
+          </blockquote>
+          <p className="mt-6 max-w-[500px] text-[13.5px] leading-[1.7] text-ink/55">
+            Decksy to narzędzie demonstracyjne do układania prezentacji.
+            Przykładowe projekty działają w przeglądarce — zacznij od własnego
+            tematu.
           </p>
-          <footer className="mt-7 flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-[11px] font-semibold text-lime">
-              MK
-            </span>
-            <div>
-              <p className="text-[13.5px] font-medium">Marta Kowalczyk</p>
-              <p className="text-[12px] text-ink/45">Dyrektorka marketingu, Nordvia</p>
-            </div>
-          </footer>
-        </blockquote>
-
-        <div className="reveal grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10">
+        </div>
+        <div className="reveal grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-ink/10 bg-ink/10">
           {[
-            ["2 godz.", "zamiast trzech dni na slajdy"],
-            ["6", "motywów w jednym kliknięciu"],
-            ["0", "pustych slajdów na starcie"],
-            ["100%", "treści gotowej do edycji"],
+            ["8", "układów do różnych myśli"],
+            ["6", "motywów do wyboru"],
+            ["1", "historia, nie stos slajdów"],
+            ["0", "pustych kart na start"],
           ].map(([value, label]) => (
-            <div key={label} className="bg-paper p-5">
-              <p className="font-display text-[30px] tracking-[-0.04em]">{value}</p>
-              <p className="mt-1 text-[12px] leading-snug text-ink/50">{label}</p>
+            <div key={label} className="bg-paper p-5 sm:p-6">
+              <p className="font-display text-[30px] tracking-[-0.05em]">
+                {value}
+              </p>
+              <p className="mt-1 max-w-[150px] text-[11.5px] leading-snug text-ink/50">
+                {label}
+              </p>
             </div>
           ))}
         </div>
@@ -695,46 +845,54 @@ function Quote() {
 function CtaBand() {
   const [topic, setTopic] = useState("");
   const [, navigate] = useLocation();
-
   return (
-    <section className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8">
-      <div className="reveal relative overflow-hidden rounded-[28px] bg-lime p-8 sm:p-12">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-[300px] w-[300px] rounded-full border-[1.5px] border-ink/15" />
-        <div className="pointer-events-none absolute -bottom-24 right-16 h-[220px] w-[220px] rounded-full border-[1.5px] border-ink/10" />
-
+    <section className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-24">
+      <div className="reveal relative overflow-hidden rounded-[26px] bg-lime p-7 sm:p-11 lg:p-12">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-[300px] w-[300px] rounded-full border border-ink/15" />
+        <div className="pointer-events-none absolute -bottom-32 right-[24%] h-[250px] w-[250px] rounded-full border border-ink/10" />
         <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
-            <p className="mono-label text-ink/50">Zacznij teraz</p>
+            <p className="mono-label text-ink/50">
+              Twój pomysł. Twój początek.
+            </p>
             <h2 className="display mt-4 max-w-[560px] text-[36px] leading-[1] sm:text-[46px]">
-              Twoja następna prezentacja jest gotowa. Brakuje tylko tematu.
+              Jedno zdanie wystarczy, żeby ruszyć.
             </h2>
           </div>
-
           <form
-            onSubmit={(event) => {
+            onSubmit={event => {
               event.preventDefault();
-              navigate(`/create${topic.trim() ? `?topic=${encodeURIComponent(topic.trim())}` : ""}`);
+              navigate(
+                `/create${topic.trim() ? `?topic=${encodeURIComponent(topic.trim())}` : ""}`
+              );
             }}
-            className="rounded-2xl border border-ink/15 bg-paper/85 p-3 backdrop-blur"
+            className="rounded-2xl border border-ink/15 bg-paper/90 p-3 shadow-[0_20px_50px_-35px_rgba(10,11,13,0.45)] backdrop-blur"
           >
-            <label className="mono-label block px-2 pb-2 text-ink/40" htmlFor="cta-topic">
-              Temat prezentacji
+            <label
+              className="mono-label block px-2 pb-2 text-ink/40"
+              htmlFor="cta-topic"
+            >
+              O czym chcesz opowiedzieć?
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 id="cta-topic"
                 value={topic}
-                onChange={(event) => setTopic(event.target.value)}
-                placeholder="np. strategia AI na 2027"
-                className="h-11 w-full rounded-full border border-ink/15 bg-white px-4 text-[13.5px] outline-none transition-colors placeholder:text-ink/30 focus:border-ink/50"
+                onChange={event => setTopic(event.target.value)}
+                placeholder="np. nowa strategia produktu"
+                className="h-11 w-full rounded-full border border-ink/15 bg-white px-4 text-[13px] outline-none transition-colors placeholder:text-ink/30 focus:border-ink/50"
               />
-              <Button type="submit" variant="ink" className="h-11 shrink-0 gap-1.5 px-5">
-                Utwórz
+              <Button
+                type="submit"
+                variant="ink"
+                className="h-11 shrink-0 gap-1.5 px-5"
+              >
+                Ułóż prezentację
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
-            <p className="mt-2.5 px-2 text-[11px] text-ink/40">
-              Bez konta i karty. Projekt demonstracyjny — dane zostają w przeglądarce.
+            <p className="mt-2.5 px-2 text-[10.5px] text-ink/40">
+              Demo Decksy · bez konta · zapis w przeglądarce
             </p>
           </form>
         </div>
@@ -744,45 +902,45 @@ function CtaBand() {
 }
 
 function Footer() {
+  const columns = [
+    {
+      title: "Produkt",
+      links: [
+        ["Kreator", "/create"],
+        ["Twoje projekty", "/app"],
+        ["Przykładowy edytor", `/editor/${heroDeck.id}`],
+        ["Tryb prezentacji", `/present/${heroDeck.id}`],
+      ],
+    },
+    {
+      title: "Odkrywaj",
+      links: [
+        ["Galeria", "#galeria"],
+        ["Możliwości", "#mozliwosci"],
+        ["Motywy", "#motywy"],
+        ["Jak to działa", "#jak-to-dziala"],
+      ],
+    },
+    {
+      title: "Decksy",
+      links: [
+        ["Przykładowy projekt", `/editor/${heroDeck.id}`],
+        ["Zacznij od pomysłu", "/create"],
+      ],
+    },
+  ];
   return (
-    <footer className="border-t border-ink/10 bg-paper-2/40">
-      <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t border-ink/10 bg-paper-2/55">
+      <div className="mx-auto max-w-[1320px] px-5 py-12 sm:px-8 sm:py-14">
+        <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Logo tone="light" />
-            <p className="mt-4 max-w-[260px] text-[12.5px] leading-relaxed text-ink/50">
-              Studio prezentacji dla ludzi, którzy mają coś do powiedzenia — i nie chcą spędzić nad
-              tym całego wieczoru.
+            <p className="mt-4 max-w-[270px] text-[12px] leading-[1.7] text-ink/50">
+              Studio prezentacji dla ludzi, którzy mają coś do powiedzenia — bez
+              całego wieczoru spędzonego na formatowaniu.
             </p>
           </div>
-
-          {[
-            {
-              title: "Produkt",
-              links: [
-                ["Kreator AI", "/create"],
-                ["Biblioteka", "/app"],
-                ["Edytor", `/editor/${heroDeck.id}`],
-                ["Tryb prezentacji", `/present/${heroDeck.id}`],
-              ],
-            },
-            {
-              title: "Zasoby",
-              links: [
-                ["Motywy", "#motywy"],
-                ["Możliwości", "#mozliwosci"],
-                ["Jak to działa", "#jak-to-dziala"],
-              ],
-            },
-            {
-              title: "Firma",
-              links: [
-                ["O nas", "#"],
-                ["Kontakt", "#"],
-                ["Prywatność", "#"],
-              ],
-            },
-          ].map((column) => (
+          {columns.map(column => (
             <div key={column.title}>
               <p className="mono-label text-ink/35">{column.title}</p>
               <ul className="mt-3 space-y-2">
@@ -790,7 +948,7 @@ function Footer() {
                   <li key={label}>
                     <Link
                       href={href}
-                      className="text-[13px] text-ink/60 transition-colors hover:text-ink"
+                      className="text-[12.5px] text-ink/60 transition-colors hover:text-ink"
                     >
                       {label}
                     </Link>
@@ -800,18 +958,13 @@ function Footer() {
             </div>
           ))}
         </div>
-
-        <div className="mt-12 flex flex-col gap-3 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11.5px] text-ink/40">
-            © 2026 Slidely. Projekt demonstracyjny interfejsu — bez realnej integracji z modelami AI.
+        <div className="mt-10 flex flex-col gap-3 border-t border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[10.5px] text-ink/40">
+            © 2026 Decksy · demonstracyjny interfejs prezentacji z AI.
           </p>
-          <div className="flex items-center gap-4 text-[11.5px] text-ink/40">
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
-              Wszystkie systemy działają
-            </span>
-            <span>PL</span>
-          </div>
+          <p className="text-[10.5px] text-ink/40">
+            Zdjęcia przykładowe: Unsplash · PL
+          </p>
         </div>
       </div>
     </footer>
@@ -820,20 +973,21 @@ function Footer() {
 
 export default function Landing() {
   useReveal();
-
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <Nav />
-      <main>
-        <Hero />
-        <LogoStrip />
-        <Capabilities />
-        <Steps />
-        <ThemeShowcase />
-        <Quote />
-        <CtaBand />
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-paper text-ink">
+        <Nav />
+        <main>
+          <Hero />
+          <PhotoGallery />
+          <Capabilities />
+          <Steps />
+          <ThemeShowcase />
+          <Manifesto />
+          <CtaBand />
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }

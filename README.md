@@ -1,4 +1,4 @@
-# Slidely — prezentacje z AI
+# Decksy — prezentacje z AI
 
 React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
 
